@@ -8,19 +8,13 @@ import {
   Calendar, 
   Award, 
   BarChart2, 
-  CheckCircle, 
-  XCircle, 
-  HelpCircle, 
   Sparkles, 
   BookOpen, 
   TrendingUp, 
-  Info,
   ChevronRight,
   Filter,
   Check,
-  ChevronDown,
-  BrainCircuit,
-  PieChart
+  BrainCircuit
 } from 'lucide-react';
 import { MockTest, SubjectStats } from '../types';
 
@@ -63,7 +57,6 @@ const MockTestTracker = memo(function MockTestTracker({
   });
   const [pattern, setPattern] = useState<'JEE Main' | 'JEE Advanced'>('JEE Main');
   const [fullMarks, setFullMarks] = useState<number | string>(300);
-  const [totalMarksScored, setTotalMarksScored] = useState<number>(0);
 
   // Subject Scores (allow empty string for clean typing and placeholders)
   const [pScore, setPScore] = useState<number | string>('');
@@ -440,22 +433,16 @@ const MockTestTracker = memo(function MockTestTracker({
     'text-[#6366f1]';
 
   const badgeColor = 
-    theme === 'cyber' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
+    theme === 'cyber' ? 'bg-emerald-500/12 text-emerald-400 border border-emerald-500/25' :
     theme === 'light' ? 'bg-indigo-500/10 text-indigo-700 border border-indigo-500/25' :
-    theme === 'slate' ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20' :
-    'bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 border border-indigo-500/20';
-
-  const activeOptionStyle = 
-    theme === 'cyber' ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400' :
-    theme === 'light' ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-700' :
-    theme === 'slate' ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-400' :
-    'bg-indigo-500/20 border-indigo-500/40 text-[#6366f1]';
+    theme === 'slate' ? 'bg-cyan-500/12 text-cyan-400 border border-cyan-500/25' :
+    'bg-indigo-500/12 text-indigo-400 border border-indigo-500/25';
 
   return (
-    <div className={`rounded-3xl p-6 shadow-sm transition-all duration-300 hover:shadow-md border border-white/5 ${cardBgClass}`}>
+    <div className={`static-card-shell rounded-3xl p-6 lg:p-8 shadow-sm border border-border ${cardBgClass}`}>
       
       {/* SECTION HEADER & TABS */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 border-b border-white/5 pb-5 mb-6">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 border-b border-border/60 pb-5 mb-6">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2.5">
             <div className={`p-2 rounded-xl ${badgeColor} flex items-center justify-center shrink-0`}>
@@ -473,7 +460,7 @@ const MockTestTracker = memo(function MockTestTracker({
         </div>
 
         {/* Dynamic sub-tab switcher */}
-        <div className="flex bg-accent/15 dark:bg-black/40 p-1 rounded-2xl border border-white/5 self-start lg:self-center gap-1.5 relative">
+        <div className="flex glass-panel p-1.5 rounded-2xl self-start lg:self-center gap-1.5 relative max-w-full overflow-x-auto no-scrollbar">
           {[
             { id: 'log' as const, label: 'Log Score', icon: Plus },
             { id: 'analytics' as const, label: 'Interactive Trend', icon: BarChart2, ping: mockTests.length > 0 },
@@ -535,7 +522,7 @@ const MockTestTracker = memo(function MockTestTracker({
             className="space-y-6"
           >
             {/* Exam Details & Presets Row */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 bg-accent/5 dark:bg-white/[0.01] p-5 rounded-2xl border border-white/5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 glass-panel p-5 rounded-2xl">
               <div className="space-y-2">
                 <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">Date of Exam</label>
                 <div className="relative">
@@ -544,36 +531,44 @@ const MockTestTracker = memo(function MockTestTracker({
                     required
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className={`w-full text-xs px-4 py-3 rounded-xl bg-background border ${outlineBorder} text-foreground focus:outline-none transition-all ${inputBorderFocus}`}
+                    className={`w-full text-xs px-4 py-3 rounded-xl text-foreground focus:outline-none transition-all ${inputBorderFocus}`}
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
                 <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">Pattern</label>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleFullMarksPreset('JEE Main')}
-                    className={`flex-1 py-3 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
-                      pattern === 'JEE Main'
-                        ? activeOptionStyle
-                        : 'bg-background hover:bg-accent/15 border-border text-muted-foreground'
-                    }`}
-                  >
-                    JEE Main (300M)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleFullMarksPreset('JEE Advanced')}
-                    className={`flex-1 py-3 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
-                      pattern === 'JEE Advanced'
-                        ? activeOptionStyle
-                        : 'bg-background hover:bg-accent/15 border-border text-muted-foreground'
-                    }`}
-                  >
-                    JEE Advanced
-                  </button>
+                <div className="flex glass-panel p-1 rounded-xl gap-1.5 relative">
+                  {([
+                    { id: 'JEE Main' as const, label: 'JEE Main (300M)' },
+                    { id: 'JEE Advanced' as const, label: 'JEE Advanced' },
+                  ]).map((opt) => {
+                    const isSelected = pattern === opt.id;
+                    return (
+                      <motion.button
+                        key={opt.id}
+                        type="button"
+                        whileTap={{ scale: 0.96 }}
+                        onClick={() => handleFullMarksPreset(opt.id)}
+                        className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer relative select-none ${
+                          isSelected
+                            ? theme === 'cyber' || theme === 'slate'
+                              ? 'text-slate-950 font-extrabold'
+                              : 'text-white font-bold'
+                            : 'text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        {isSelected && (
+                          <motion.div
+                            layoutId="mockPatternPill"
+                            className={`absolute inset-0 rounded-lg -z-0 ${activeTabAccent}`}
+                            transition={{ type: 'spring', stiffness: 480, damping: 34, mass: 0.6 }}
+                          />
+                        )}
+                        <span className="relative z-10">{opt.label}</span>
+                      </motion.button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -587,7 +582,7 @@ const MockTestTracker = memo(function MockTestTracker({
                   onFocus={(e) => e.target.select()}
                   onChange={(e) => handlePositiveIntegerChange(e.target.value, setFullMarks, 1000)}
                   placeholder="300"
-                  className={`w-full text-xs px-4 py-3 rounded-xl bg-background border ${outlineBorder} text-foreground focus:outline-none transition-all ${inputBorderFocus} font-sans font-medium`}
+                  className={`w-full text-xs px-4 py-3 rounded-xl text-foreground focus:outline-none transition-all ${inputBorderFocus} font-sans font-medium`}
                 />
               </div>
             </div>
@@ -600,10 +595,10 @@ const MockTestTracker = memo(function MockTestTracker({
               
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                 {/* PHYSICS */}
-                <div className="p-5 rounded-2xl bg-sky-500/[0.02] dark:bg-sky-500/[0.01] border border-sky-500/10 space-y-4">
-                  <div className="flex items-center justify-between border-b border-sky-500/10 pb-2">
+                <div className="p-5 rounded-2xl glass-panel liquid-sheen border-sky-500/20 space-y-4">
+                  <div className="flex items-center justify-between border-b border-sky-500/15 pb-2">
                     <span className="text-xs font-extrabold text-sky-400 uppercase tracking-wider">Physics</span>
-                    <span className="text-xs font-semibold bg-sky-500/10 text-sky-400 px-2.5 py-0.5 rounded-full border border-sky-500/15">Weight: ~33%</span>
+                    <span className="text-xs font-semibold bg-sky-500/12 text-sky-400 px-2.5 py-0.5 rounded-full border border-sky-500/20">Weight: ~33%</span>
                   </div>
                   
                   <div className="space-y-2.5">
@@ -666,10 +661,10 @@ const MockTestTracker = memo(function MockTestTracker({
                 </div>
 
                 {/* CHEMISTRY */}
-                <div className="p-5 rounded-2xl bg-amber-500/[0.02] dark:bg-amber-500/[0.01] border border-amber-500/10 space-y-4">
-                  <div className="flex items-center justify-between border-b border-amber-500/10 pb-2">
+                <div className="p-5 rounded-2xl glass-panel liquid-sheen border-amber-500/20 space-y-4">
+                  <div className="flex items-center justify-between border-b border-amber-500/15 pb-2">
                     <span className="text-xs font-extrabold text-amber-400 uppercase tracking-wider">Chemistry</span>
-                    <span className="text-xs font-semibold bg-amber-500/10 text-amber-400 px-2.5 py-0.5 rounded-full border border-amber-500/15">Weight: ~33%</span>
+                    <span className="text-xs font-semibold bg-amber-500/12 text-amber-400 px-2.5 py-0.5 rounded-full border border-amber-500/20">Weight: ~33%</span>
                   </div>
 
                   <div className="space-y-2.5">
@@ -732,10 +727,10 @@ const MockTestTracker = memo(function MockTestTracker({
                 </div>
 
                 {/* MATHEMATICS */}
-                <div className="p-5 rounded-2xl bg-purple-500/[0.02] dark:bg-purple-500/[0.01] border border-purple-500/10 space-y-4">
-                  <div className="flex items-center justify-between border-b border-purple-500/10 pb-2">
+                <div className="p-5 rounded-2xl glass-panel liquid-sheen border-purple-500/20 space-y-4">
+                  <div className="flex items-center justify-between border-b border-purple-500/15 pb-2">
                     <span className="text-xs font-extrabold text-purple-400 uppercase tracking-wider">Mathematics</span>
-                    <span className="text-xs font-semibold bg-purple-500/10 text-purple-400 px-2.5 py-0.5 rounded-full border border-purple-500/15">Weight: ~33%</span>
+                    <span className="text-xs font-semibold bg-purple-500/12 text-purple-400 px-2.5 py-0.5 rounded-full border border-purple-500/20">Weight: ~33%</span>
                   </div>
 
                   <div className="space-y-2.5">
@@ -800,7 +795,7 @@ const MockTestTracker = memo(function MockTestTracker({
             </div>
 
             {/* Live Auto-Calculation Aggregates Showcase */}
-            <div className="p-5 rounded-2xl bg-primary/[0.04] border border-white/10 grid grid-cols-2 md:grid-cols-4 gap-4 text-center select-none shadow-inner">
+            <div className="p-5 rounded-2xl glass-panel liquid-sheen grid grid-cols-2 md:grid-cols-4 gap-4 text-center select-none">
               <div>
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground block mb-1">Total Marks Scored</span>
                 <span className={`text-base md:text-xl font-bold font-display ${accentColorText}`}>
@@ -836,22 +831,23 @@ const MockTestTracker = memo(function MockTestTracker({
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Document critical takeaways: calculation slips, time pressure bottlenecks, chapters to revise, formula confusion, or conceptual blindspots..."
                 rows={3}
-                className={`w-full text-xs p-4 rounded-xl bg-background border ${outlineBorder} text-foreground placeholder:text-muted-foreground/45 focus:outline-none transition-all leading-relaxed resize-none ${inputBorderFocus}`}
+                className={`w-full text-xs p-4 rounded-xl text-foreground placeholder:text-muted-foreground/45 focus:outline-none transition-all leading-relaxed resize-none ${inputBorderFocus}`}
               />
             </div>
 
-            <div className="flex justify-end gap-3 border-t border-white/5 pt-5">
-              <button
+            <div className="flex justify-end gap-3 border-t border-border/50 pt-5">
+              <motion.button
+                whileTap={{ scale: 0.96 }}
                 type="submit"
-                className={`px-5 py-3 text-xs font-bold rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer duration-200 hover:scale-[1.01] active:scale-[0.99] ${
-                  theme === 'cyber' ? 'bg-emerald-500 hover:bg-emerald-600 text-black font-extrabold shadow-emerald-500/10' :
-                  theme === 'light' ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/20' :
-                  theme === 'slate' ? 'bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-bold shadow-cyan-500/10' :
-                  'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/10'
+                className={`cta-radiant px-5 py-3 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
+                  theme === 'cyber' ? 'bg-emerald-500 hover:bg-emerald-600 text-black font-extrabold' :
+                  theme === 'light' ? 'bg-indigo-600 hover:bg-indigo-700 text-white' :
+                  theme === 'slate' ? 'bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-bold' :
+                  'bg-indigo-600 hover:bg-indigo-700 text-white'
                 }`}
               >
                 <Plus className="w-4 h-4" /> Save Mock Test Analysis
-              </button>
+              </motion.button>
             </div>
           </form>
         )}
@@ -862,8 +858,8 @@ const MockTestTracker = memo(function MockTestTracker({
             className="space-y-6"
           >
             {mockTests.length < 2 ? (
-              <div className="py-20 text-center border border-dashed border-white/5 rounded-3xl flex flex-col items-center justify-center gap-3">
-                <BarChart2 className="w-12 h-12 text-muted-foreground/30 animate-pulse" />
+              <div className="py-20 text-center glass-panel border-dashed rounded-3xl flex flex-col items-center justify-center gap-3">
+                <BarChart2 className="w-12 h-12 text-muted-foreground/30" />
                 <h3 className="text-sm font-bold text-foreground">Awaiting More Coordinates</h3>
                 <p className="text-xs text-muted-foreground max-w-sm leading-relaxed">
                   Log at least 2 Mock Tests under the "Log Score" tab to unlock dynamic, interactive animated trend mapping.
@@ -879,7 +875,7 @@ const MockTestTracker = memo(function MockTestTracker({
               <div className="space-y-6">
                 
                 {/* Chart Controls Grid */}
-                <div className="flex flex-wrap items-center justify-between gap-4 bg-accent/10 dark:bg-black/20 p-4 rounded-2xl border border-white/5">
+                <div className="flex flex-wrap items-center justify-between gap-4 glass-panel p-4 rounded-2xl">
                   <div className="flex items-center gap-2">
                     <Filter className="w-3.5 h-3.5 text-muted-foreground" />
                     <span className="text-[10px] font-sans font-bold text-muted-foreground uppercase tracking-wider">Chart Filters</span>
@@ -887,54 +883,72 @@ const MockTestTracker = memo(function MockTestTracker({
                   
                   <div className="flex flex-wrap items-center gap-2.5">
                     {/* Pattern filter */}
-                    <div className="flex items-center gap-1 bg-background p-1 rounded-xl border border-white/5 max-w-full overflow-x-auto no-scrollbar">
-                      {(['all', 'JEE Main', 'JEE Advanced'] as const).map((pat) => (
-                        <button
-                          key={pat}
-                          onClick={() => setChartFilter(pat)}
-                          className={`px-3 py-1 text-[10px] rounded-lg transition-all cursor-pointer font-sans border whitespace-nowrap ${
-                            chartFilter === pat
-                              ? theme === 'cyber' ? 'bg-emerald-500 text-black border-emerald-500 font-extrabold shadow-xs scale-[1.01]' :
-                                theme === 'light' ? 'bg-indigo-600 text-white border-indigo-600 font-bold shadow-xs scale-[1.01]' :
-                                theme === 'slate' ? 'bg-cyan-500 text-slate-950 border-cyan-500 font-bold shadow-xs scale-[1.01]' :
-                                'bg-indigo-600 text-white border-indigo-600 font-bold shadow-xs scale-[1.01]'
-                              : 'bg-accent/10 border-border/30 text-muted-foreground hover:text-foreground hover:bg-accent/35 hover:border-border/60'
-                          }`}
-                        >
-                          {pat}
-                        </button>
-                      ))}
+                    <div className="flex items-center gap-1 glass-panel p-1 rounded-xl max-w-full overflow-x-auto no-scrollbar relative">
+                      {(['all', 'JEE Main', 'JEE Advanced'] as const).map((pat) => {
+                        const isSelected = chartFilter === pat;
+                        return (
+                          <button
+                            key={pat}
+                            onClick={() => setChartFilter(pat)}
+                            className={`px-3 py-1 text-[10px] rounded-lg transition-colors cursor-pointer font-sans relative whitespace-nowrap select-none ${
+                              isSelected
+                                ? theme === 'cyber' || theme === 'slate'
+                                  ? 'text-slate-950 font-extrabold'
+                                  : 'text-white font-bold'
+                                : 'text-muted-foreground hover:text-foreground'
+                            }`}
+                          >
+                            {isSelected && (
+                              <motion.div
+                                layoutId="mockChartPatternPill"
+                                className={`absolute inset-0 rounded-lg -z-0 ${activeTabAccent}`}
+                                transition={{ type: 'spring', stiffness: 480, damping: 34, mass: 0.6 }}
+                              />
+                            )}
+                            <span className="relative z-10">{pat}</span>
+                          </button>
+                        );
+                      })}
                     </div>
 
                     {/* Subject/Metrics filter */}
-                    <div className="flex items-center gap-1 bg-background p-1 rounded-xl border border-white/5 max-w-full overflow-x-auto no-scrollbar">
+                    <div className="flex items-center gap-1 glass-panel p-1 rounded-xl max-w-full overflow-x-auto no-scrollbar relative">
                       {[
                         { id: 'total', label: 'Total Scored' },
                         { id: 'physics', label: 'Physics' },
                         { id: 'chemistry', label: 'Chemistry' },
                         { id: 'math', label: 'Maths' }
-                      ].map((sub) => (
-                        <button
-                          key={sub.id}
-                          onClick={() => setChartSubjectFilter(sub.id as any)}
-                          className={`px-3 py-1 text-[10px] rounded-lg transition-all cursor-pointer font-sans border whitespace-nowrap ${
-                            chartSubjectFilter === sub.id
-                              ? theme === 'cyber' ? 'bg-emerald-500 text-black border-emerald-500 font-extrabold shadow-xs scale-[1.01]' :
-                                theme === 'light' ? 'bg-indigo-600 text-white border-indigo-600 font-bold shadow-xs scale-[1.01]' :
-                                theme === 'slate' ? 'bg-cyan-500 text-slate-950 border-cyan-500 font-bold shadow-xs scale-[1.01]' :
-                                'bg-indigo-600 text-white border-indigo-600 font-bold shadow-xs scale-[1.01]'
-                              : 'bg-accent/10 border-border/30 text-muted-foreground hover:text-foreground hover:bg-accent/35 hover:border-border/60'
-                          }`}
-                        >
-                          {sub.label}
-                        </button>
-                      ))}
+                      ].map((sub) => {
+                        const isSelected = chartSubjectFilter === sub.id;
+                        return (
+                          <button
+                            key={sub.id}
+                            onClick={() => setChartSubjectFilter(sub.id as any)}
+                            className={`px-3 py-1 text-[10px] rounded-lg transition-colors cursor-pointer font-sans relative whitespace-nowrap select-none ${
+                              isSelected
+                                ? theme === 'cyber' || theme === 'slate'
+                                  ? 'text-slate-950 font-extrabold'
+                                  : 'text-white font-bold'
+                                : 'text-muted-foreground hover:text-foreground'
+                            }`}
+                          >
+                            {isSelected && (
+                              <motion.div
+                                layoutId="mockChartSubjectPill"
+                                className={`absolute inset-0 rounded-lg -z-0 ${activeTabAccent}`}
+                                transition={{ type: 'spring', stiffness: 480, damping: 34, mass: 0.6 }}
+                              />
+                            )}
+                            <span className="relative z-10">{sub.label}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
 
                 {/* SVG Animated Chart Layout */}
-                <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border flex flex-col justify-center relative overflow-hidden">
+                <div className="p-4 sm:p-5 rounded-2xl glass-panel flex flex-col justify-center relative overflow-hidden">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3 select-none">
                     <div>
                       <span className="text-[10px] font-sans font-bold text-muted-foreground block uppercase tracking-wider">Performance curve</span>
@@ -967,17 +981,17 @@ const MockTestTracker = memo(function MockTestTracker({
                                 strokeWidth="1"
                                 strokeDasharray="3 3"
                               />
-                              <text
-                                x={svgDimensions.padding - 10}
-                                y={y + 3}
-                                textAnchor="end"
-                                className={theme === 'light' ? 'fill-slate-600 text-[10px] font-numeric font-semibold' : 'fill-slate-300 dark:fill-slate-100 text-[10px] font-numeric font-semibold'}
-                              >
-                                {val}%
-                              </text>
-                            </g>
-                          );
-                        })}
+                                <text
+                                  x={svgDimensions.padding - 10}
+                                  y={y + 3}
+                                  textAnchor="end"
+                                  className={theme === 'light' ? 'fill-slate-600 text-[10px] font-numeric font-semibold' : 'fill-slate-300 text-[10px] font-numeric font-semibold'}
+                                >
+                                  {val}%
+                                </text>
+                              </g>
+                            );
+                          })}
 
                         {/* Chart Line and Dots */}
                         {svgCoordinates.length > 1 && (
@@ -996,14 +1010,14 @@ const MockTestTracker = memo(function MockTestTracker({
                                 theme === 'slate' ? 'url(#cyanArea)' :
                                 'url(#indigoArea)'
                               }
-                              opacity={theme === 'light' ? '0.16' : '0.1'}
+                              opacity={theme === 'light' ? '0.16' : '0.12'}
                             />
 
                             {/* Main Curve Line */}
                             <motion.path
                               initial={{ pathLength: 0 }}
                               animate={{ pathLength: 1 }}
-                              transition={{ duration: 0.8, ease: 'easeOut' }}
+                              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
                               d={`M ${svgCoordinates.map(c => `${c.x} ${c.y}`).join(' L ')}`}
                               fill="none"
                               stroke={
@@ -1030,15 +1044,14 @@ const MockTestTracker = memo(function MockTestTracker({
                                   <circle
                                     cx={pt.x}
                                     cy={pt.y}
-                                    r="9"
+                                    r="10"
                                     fill={
                                       theme === 'cyber' ? '#10b981' :
                                       theme === 'light' ? '#4f46e5' :
                                       theme === 'slate' ? '#06b6d4' :
                                       '#6366f1'
                                     }
-                                    opacity="0.3"
-                                    className="animate-pulse"
+                                    opacity="0.28"
                                   />
                                 )}
                                 <circle
@@ -1065,7 +1078,7 @@ const MockTestTracker = memo(function MockTestTracker({
                                   x={pt.x}
                                   y={svgDimensions.height - svgDimensions.padding + 18}
                                   textAnchor="middle"
-                                  className={theme === 'light' ? 'fill-slate-600 text-[10px] font-numeric font-semibold' : 'fill-slate-300 dark:fill-slate-100 text-[10px] font-numeric font-semibold'}
+                                  className={theme === 'light' ? 'fill-slate-600 text-[10px] font-numeric font-semibold' : 'fill-slate-300 text-[10px] font-numeric font-semibold'}
                                 >
                                   {pt.test.date.split('-').slice(1).join('/')}
                                 </text>
@@ -1101,13 +1114,14 @@ const MockTestTracker = memo(function MockTestTracker({
                   <AnimatePresence>
                     {hoveredDataPoint && (
                       <motion.div
-                        initial={{ opacity: 0, scale: 0.95, y: 5 }}
+                        initial={{ opacity: 0, scale: 0.96, y: 5 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0 }}
-                        className={`absolute bottom-4 left-4 right-4 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 z-10 shadow-xl border ${
+                        exit={{ opacity: 0, scale: 0.96, y: 4 }}
+                        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                        className={`liquid-modal absolute bottom-4 left-4 right-4 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 z-10 ${
                           theme === 'light'
-                            ? 'bg-white/98 border-slate-200 text-slate-900'
-                            : 'dark-tooltip bg-black/90 dark:bg-slate-900/95 border-white/10 text-white'
+                            ? 'text-slate-900'
+                            : 'dark-tooltip text-white'
                         }`}
                       >
                         <div className="space-y-1">
@@ -1131,15 +1145,15 @@ const MockTestTracker = memo(function MockTestTracker({
 
                         {/* Subject stats preview in tooltip */}
                         <div className="flex gap-4 text-xs font-numeric">
-                          <div className="border-l border-white/5 pl-3">
+                          <div className="border-l border-border/60 pl-3">
                             <div className="text-sky-400 font-sans font-semibold">Physics</div>
                             <div className="tabular-nums font-bold">{hoveredDataPoint.test.physics?.score ?? 0}m</div>
                           </div>
-                          <div className="border-l border-white/5 pl-3">
+                          <div className="border-l border-border/60 pl-3">
                             <div className="text-amber-400 font-sans font-semibold">Chemistry</div>
                             <div className="tabular-nums font-bold">{hoveredDataPoint.test.chemistry?.score ?? 0}m</div>
                           </div>
-                          <div className="border-l border-white/5 pl-3">
+                          <div className="border-l border-border/60 pl-3">
                             <div className="text-purple-400 font-sans font-semibold">Maths</div>
                             <div className="tabular-nums font-bold">{hoveredDataPoint.test.math?.score ?? 0}m</div>
                           </div>
@@ -1151,14 +1165,14 @@ const MockTestTracker = memo(function MockTestTracker({
 
                 {/* Over-Arching Analytics Coaching Insights Section */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div className="p-5 rounded-2xl bg-primary/[0.02] border border-white/5 flex flex-col justify-between">
+                  <div className="p-5 rounded-2xl glass-panel liquid-sheen flex flex-col justify-between">
                     <div>
                       <h4 className="text-xs font-sans font-bold text-muted-foreground uppercase tracking-wider">Overall Syllabus Curve Progress</h4>
                       <h3 className="text-base font-bold font-display text-foreground mt-1.5">Aggregate Consistency</h3>
                       <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
                         Based on your accumulated history of {mockTests.length} examinations, your current average score stands at <span className="text-foreground font-bold">{overallPerformance?.avgPercentage.toFixed(1)}%</span>.
                       </p>
-                      <div className="mt-4 p-4 rounded-xl bg-background border border-border">
+                      <div className="mt-4 p-4 rounded-xl bg-accent/10 border border-border/70">
                         <span className={`text-xs font-bold ${accentColorText}`}>{overallPerformance?.label}</span>
                         <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">{overallPerformance?.feedback}</p>
                       </div>
@@ -1166,7 +1180,7 @@ const MockTestTracker = memo(function MockTestTracker({
                   </div>
 
                   {/* High Yield Suggestion block */}
-                  <div className="p-5 rounded-2xl bg-accent/5 dark:bg-black/35 border border-white/5 space-y-4 select-none">
+                  <div className="p-5 rounded-2xl glass-panel liquid-sheen space-y-4 select-none">
                     <h4 className="text-xs font-sans font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
                       <BrainCircuit className="w-4 h-4 text-amber-400 shrink-0" /> Recommended Strategy Core Rules
                     </h4>
@@ -1198,15 +1212,15 @@ const MockTestTracker = memo(function MockTestTracker({
             className="space-y-6"
           >
             {mockTests.length === 0 ? (
-              <div className="py-20 text-center border border-dashed border-white/5 rounded-3xl flex flex-col items-center justify-center gap-3">
-                <Calendar className="w-12 h-12 text-muted-foreground/30 animate-pulse" />
+              <div className="py-20 text-center glass-panel border-dashed rounded-3xl flex flex-col items-center justify-center gap-3">
+                <Calendar className="w-12 h-12 text-muted-foreground/30" />
                 <h3 className="text-sm font-bold text-foreground">Whiteboard Empty</h3>
                 <p className="text-xs text-muted-foreground max-w-sm leading-relaxed">
                   Log a JEE Main or Advanced mock score inside the "Log Score" tab to begin compiling your exam ledger.
                 </p>
                 <button
                   onClick={() => handleSubTabChange('log')}
-                  className={`mt-2 px-4 py-2 text-xs font-semibold rounded-xl bg-accent/15 hover:bg-accent/30 border border-border transition-all cursor-pointer ${buttonHoverColor}`}
+                  className={`mt-2 px-4 py-2 text-xs font-semibold rounded-xl glass-panel transition-all cursor-pointer ${buttonHoverColor}`}
                 >
                   Log Test Score
                 </button>
@@ -1226,22 +1240,25 @@ const MockTestTracker = memo(function MockTestTracker({
                   return (
                     <div
                       key={test.id}
-                      className="p-5 rounded-2xl bg-card border border-border space-y-5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary/40 hover:-translate-y-1 hover:shadow-[0_16px_36px_-8px_rgba(0,0,0,0.5)]"
+                      className="p-5 rounded-2xl glass-panel liquid-sheen space-y-5 transition-all duration-200 hover:border-primary/45"
                     >
                       {/* Top Header Row of log item */}
-                      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/5 pb-4">
+                      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/50 pb-4">
                         <div className="space-y-1">
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className={`text-xs font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wide border ${
-                              theme === 'cyber' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
+                              theme === 'cyber' ? 'bg-emerald-500/12 text-emerald-400 border-emerald-500/25' :
                               theme === 'light' ? 'bg-rose-500/10 text-rose-600 border-rose-500/20' :
-                              theme === 'slate' ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20' :
-                              'bg-indigo-500/10 text-indigo-400 border-indigo-500/20'
+                              theme === 'slate' ? 'bg-cyan-500/12 text-cyan-400 border-cyan-500/25' :
+                              'bg-indigo-500/12 text-indigo-400 border-indigo-500/25'
                             }`}>
                               {test.pattern}
                             </span>
                             <span className="text-xs text-muted-foreground font-sans flex items-center gap-1 font-medium">
                               <Calendar className="w-3.5 h-3.5" /> {test.date}
+                            </span>
+                            <span className="text-[10px] font-numeric font-bold px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-400 border border-emerald-500/25">
+                              {Math.round(accuracy)}% accuracy
                             </span>
                           </div>
                           <div className="text-xs text-muted-foreground">

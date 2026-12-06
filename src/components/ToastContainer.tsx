@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Award, CheckCircle, Flame, Sparkles, X, Target } from 'lucide-react';
+import { Flame, Sparkles, X, Target } from 'lucide-react';
 
 export interface Toast {
   id: string;
@@ -17,7 +17,7 @@ interface ToastContainerProps {
 
 export default function ToastContainer({ toasts, onClose, theme }: ToastContainerProps) {
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0">
+    <div className="fixed bottom-24 xl:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0">
       <AnimatePresence>
         {toasts.map((toast) => (
           <ToastCard key={toast.id} toast={toast} onClose={onClose} theme={theme} />
@@ -43,60 +43,54 @@ function ToastCard({ toast, onClose, theme }: ToastCardProps) {
     return () => clearTimeout(timer);
   }, [toast.id, onClose]);
 
-  // Styling based on theme
-  const containerStyle =
-    theme === 'cyber'
-      ? 'bg-black/95 border-2 border-emerald-500/30 text-emerald-400 font-sans shadow-[0_0_20px_rgba(16,185,129,0.15)]'
-      : theme === 'slate'
-      ? 'bg-slate-900/95 border border-slate-700/85 text-slate-100 shadow-2xl'
-      : theme === 'light'
-      ? 'bg-white/95 border border-slate-200 text-slate-800 shadow-2xl'
-      : 'bg-white/10 dark:bg-black/35 backdrop-blur-xl border border-white/10 dark:border-white/5 text-foreground shadow-2xl';
-
   const iconBg =
     theme === 'cyber'
-      ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/25'
-      : 'bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 border border-indigo-500/20';
+      ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+      : 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/30';
 
   const progressBarTheme =
     theme === 'cyber'
-      ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]'
+      ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)]'
       : 'bg-gradient-to-r from-indigo-500 to-purple-500';
 
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 30, scale: 0.9, filter: 'blur(4px)' }}
-      animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-      exit={{ opacity: 0, scale: 0.85, x: 50, filter: 'blur(4px)' }}
-      transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-      className={`pointer-events-auto relative overflow-hidden rounded-2xl p-4.5 flex gap-3.5 items-start ${containerStyle}`}
+      initial={{ opacity: 0, y: 20, scale: 0.94 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.94, x: 40 }}
+      transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+      className="pointer-events-auto relative overflow-hidden rounded-2xl p-4.5 flex gap-3.5 items-start liquid-modal text-foreground"
     >
-      {/* Decorative ambient background highlight */}
-      <div className="absolute -right-6 -top-6 w-16 h-16 bg-indigo-500/10 dark:bg-indigo-500/5 rounded-full blur-xl pointer-events-none" />
+      {/* Pre-diffused ambient highlight */}
+      <div
+        aria-hidden="true"
+        className="absolute -right-6 -top-6 w-20 h-20 rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(var(--glow-rgb, 129, 140, 248), 0.16) 0%, transparent 70%)' }}
+      />
 
       {/* Goal achievement badge icon */}
-      <div className={`p-2.5 rounded-xl shrink-0 ${iconBg} flex items-center justify-center`}>
+      <div className={`p-2.5 rounded-xl shrink-0 ${iconBg} flex items-center justify-center relative z-10`}>
         {toast.title.includes('Study') ? (
-          <Flame className="w-5 h-5 animate-pulse" />
+          <Flame className="w-5 h-5" />
         ) : (
-          <Target className="w-5 h-5 animate-pulse" />
+          <Target className="w-5 h-5" />
         )}
       </div>
 
-      <div className="flex-1 min-w-0 pr-4">
+      <div className="flex-1 min-w-0 pr-3 relative z-10">
         <div className="flex items-center gap-1.5 font-bold font-display text-sm leading-none h-5 select-none text-foreground tracking-tight">
-          <span>{toast.title}</span>
-          <Sparkles className="w-3.5 h-3.5 text-amber-500/90 animate-bounce" />
+          <span className="truncate">{toast.title}</span>
+          <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
         </div>
-        <p className="mt-1.5 text-[11px] leading-relaxed opacity-90 text-muted-foreground">
+        <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
           {toast.message}
         </p>
       </div>
 
       <button
         onClick={() => onClose(toast.id)}
-        className="text-muted-foreground hover:text-foreground p-1 rounded-lg transition-colors cursor-pointer shrink-0"
+        className="text-muted-foreground hover:text-foreground p-1 rounded-lg transition-colors cursor-pointer shrink-0 relative z-10"
         title="Dismiss Notification"
         aria-label="Dismiss Notification"
       >
@@ -104,7 +98,7 @@ function ToastCard({ toast, onClose, theme }: ToastCardProps) {
       </button>
 
       {/* Toast timer progress bar */}
-      <div className="absolute bottom-0 left-0 w-full h-[3px] bg-accent/10">
+      <div className="absolute bottom-0 left-0 w-full h-[3px] bg-accent/15">
         <motion.div
           initial={{ width: '100%' }}
           animate={{ width: '0%' }}

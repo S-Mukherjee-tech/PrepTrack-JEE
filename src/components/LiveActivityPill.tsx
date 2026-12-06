@@ -86,31 +86,31 @@ export const LiveActivityPill = memo(function LiveActivityPill({
     }
   };
 
-  // Idle state: sleek status badge
+  // Idle state: sleek Liquid Glass status badge
   if (!isRunning && timeElapsed === 0) {
     return (
       <button
         type="button"
         onClick={handlePillClick}
-        className={`hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full border shadow-sm cursor-pointer select-none transition-colors duration-150 active:scale-95 group ${
+        className={`hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full liquid-glass cursor-pointer select-none transition-all duration-200 active:scale-95 group ${
           isLight
-            ? 'bg-white border-indigo-200/90 hover:border-indigo-400 text-slate-800'
-            : 'bg-slate-900/90 dark:bg-black/85 border-white/10 hover:border-emerald-400/70 text-white'
+            ? 'hover:border-indigo-400/70 text-slate-800'
+            : 'hover:border-emerald-400/60 text-white'
         }`}
         title="Click to open Pomodoro & Stopwatch"
       >
         <span className="relative flex h-2 w-2">
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)]"></span>
         </span>
-        <span className={`text-[11px] font-medium tracking-tight transition-colors ${
+        <span className={`text-[11px] font-semibold tracking-tight transition-colors ${
           isLight ? 'text-slate-700 group-hover:text-slate-950' : 'text-white/90 group-hover:text-white'
         }`}>
           Ready to Focus
         </span>
         <span className={`text-[9px] font-semibold font-numeric px-2 py-0.5 rounded-full ${
           isLight
-            ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/80'
-            : 'bg-white/10 text-white/70'
+            ? 'bg-indigo-50/90 text-indigo-700 border border-indigo-200/80'
+            : 'bg-white/10 text-white/80 border border-white/10'
         }`}>
           Focus Timer
         </span>
@@ -127,12 +127,12 @@ export const LiveActivityPill = memo(function LiveActivityPill({
       onMouseEnter={() => setIsExpanded(true)}
       onMouseLeave={() => setIsExpanded(false)}
       onClick={handlePillClick}
-      className={`relative flex items-center justify-between gap-2.5 px-3 py-1.5 rounded-full border shadow-md cursor-pointer select-none transition-colors duration-150 active:scale-95 ${
+      className={`relative flex items-center justify-between gap-2.5 px-3.5 py-1.5 rounded-full liquid-glass cursor-pointer select-none transition-all duration-200 active:scale-95 ${
         isLight
-          ? 'bg-white border-indigo-300/90 hover:border-indigo-500 text-slate-900'
-          : 'bg-slate-950/95 dark:bg-black/95 border-white/15 hover:border-emerald-400/60 text-white'
+          ? 'hover:border-indigo-500/70 text-slate-900'
+          : 'hover:border-emerald-400/60 text-white'
       } ${
-        isExpanded ? (isLight ? 'ring-1 ring-indigo-300 px-3.5' : 'ring-1 ring-white/25 px-3.5') : ''
+        isExpanded ? (isLight ? 'ring-1 ring-indigo-300 px-4' : 'ring-1 ring-white/25 px-4') : ''
       }`}
       title="Click to open timer"
     >

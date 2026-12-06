@@ -255,33 +255,33 @@ export const CosmicBackground = memo(function CosmicBackground({ theme = 'glass'
         }}
       />
 
-      {/* 2. Smooth Zero-Blur Radial Nebulae (Pre-diffused gradients: identical depth with zero GPU blur cost) */}
+      {/* 2. Smooth Zero-Blur Radial Nebulae (Pre-diffused luminous bands refracting organically behind Liquid Glass surfaces) */}
       {isDark ? (
         <>
           <div
-            className="absolute inset-0 pointer-events-none"
+            className="absolute inset-0 pointer-events-none animate-ambient-breathe"
             style={{
               background: isCyber
-                ? 'radial-gradient(ellipse 55% 42% at 32% 12%, rgba(16, 185, 129, 0.11) 0%, rgba(6, 95, 70, 0.04) 45%, transparent 75%), radial-gradient(ellipse 48% 40% at 82% 45%, rgba(20, 184, 166, 0.08) 0%, transparent 70%), radial-gradient(ellipse 45% 38% at 12% 82%, rgba(5, 150, 105, 0.07) 0%, transparent 70%)'
+                ? 'radial-gradient(ellipse 62% 48% at 24% 12%, rgba(16, 185, 129, 0.2) 0%, rgba(6, 95, 70, 0.08) 45%, transparent 74%), radial-gradient(ellipse 52% 44% at 84% 40%, rgba(20, 184, 166, 0.16) 0%, transparent 70%), radial-gradient(ellipse 50% 42% at 14% 82%, rgba(52, 211, 153, 0.13) 0%, transparent 70%)'
                 : isSlate
-                ? 'radial-gradient(ellipse 55% 42% at 32% 12%, rgba(14, 165, 233, 0.11) 0%, rgba(30, 58, 138, 0.04) 45%, transparent 75%), radial-gradient(ellipse 48% 40% at 82% 45%, rgba(99, 102, 241, 0.08) 0%, transparent 70%), radial-gradient(ellipse 45% 38% at 12% 82%, rgba(6, 182, 212, 0.07) 0%, transparent 70%)'
-                : 'radial-gradient(ellipse 55% 42% at 32% 12%, rgba(99, 102, 241, 0.13) 0%, rgba(139, 92, 246, 0.05) 45%, transparent 75%), radial-gradient(ellipse 48% 40% at 82% 45%, rgba(168, 85, 247, 0.09) 0%, transparent 70%), radial-gradient(ellipse 45% 38% at 12% 82%, rgba(59, 130, 246, 0.08) 0%, transparent 70%)',
+                ? 'radial-gradient(ellipse 62% 48% at 24% 12%, rgba(14, 165, 233, 0.21) 0%, rgba(30, 58, 138, 0.08) 45%, transparent 74%), radial-gradient(ellipse 52% 44% at 84% 40%, rgba(99, 102, 241, 0.15) 0%, transparent 70%), radial-gradient(ellipse 50% 42% at 14% 82%, rgba(6, 182, 212, 0.14) 0%, transparent 70%)'
+                : 'radial-gradient(ellipse 62% 48% at 24% 12%, rgba(99, 102, 241, 0.24) 0%, rgba(139, 92, 246, 0.09) 45%, transparent 74%), radial-gradient(ellipse 52% 44% at 84% 40%, rgba(168, 85, 247, 0.17) 0%, transparent 70%), radial-gradient(ellipse 50% 42% at 14% 82%, rgba(56, 189, 248, 0.14) 0%, transparent 70%)',
             }}
           />
 
           <div
             className="absolute inset-0 pointer-events-none"
             style={{
-              background: 'radial-gradient(ellipse 95% 95% at 50% 50%, transparent 62%, rgba(2, 4, 10, 0.48) 100%)',
+              background: 'radial-gradient(ellipse 95% 95% at 50% 50%, transparent 62%, rgba(2, 4, 10, 0.44) 100%)',
             }}
           />
         </>
       ) : (
         <div
-          className="absolute inset-0 pointer-events-none"
+          className="absolute inset-0 pointer-events-none animate-ambient-breathe"
           style={{
             background:
-              'radial-gradient(ellipse 55% 42% at 22% 10%, rgba(99, 102, 241, 0.1) 0%, transparent 70%), radial-gradient(ellipse 50% 42% at 84% 38%, rgba(14, 165, 233, 0.09) 0%, transparent 70%)',
+              'radial-gradient(ellipse 62% 48% at 20% 10%, rgba(99, 102, 241, 0.18) 0%, transparent 70%), radial-gradient(ellipse 54% 44% at 84% 34%, rgba(14, 165, 233, 0.16) 0%, transparent 70%), radial-gradient(ellipse 48% 42% at 50% 85%, rgba(168, 85, 247, 0.08) 0%, transparent 70%)',
           }}
         />
       )}

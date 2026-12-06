@@ -33,6 +33,7 @@ import NavigationProgressBar from './components/NavigationProgressBar';
 import ScrollReveal from './components/ScrollReveal';
 import CosmicBackground from './components/CosmicBackground';
 import LegalFooter from './components/LegalFooter';
+import { DesktopDragScroll } from './components/DesktopDragScroll';
 import { secureStorage } from './utils/security';
 
 // Lazy loaded workspace features with preloaders for zero-latency navigation
@@ -730,55 +731,55 @@ export default function App() {
     switch (settings.theme) {
       case 'glass':
         return {
-          bg: 'bg-[#040614]/90 text-slate-100 selection:bg-indigo-500/30 selection:text-indigo-200',
+          bg: 'bg-transparent text-slate-100 selection:bg-indigo-500/30 selection:text-indigo-200',
           container: 'max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-10 xl:pt-8 space-y-8 sm:space-y-10 md:space-y-12 relative z-10',
-          headerBg: 'bg-[#040614]/88 backdrop-blur-md border-b border-white/[0.08] sticky top-0 z-50',
+          headerBg: 'liquid-header border-b border-indigo-300/15 sticky top-0 z-50',
           accentColor: 'text-indigo-400',
-          borderStyle: 'border-white/[0.08]',
-          cardBg: 'bg-[#0e1322]/90 border border-white/[0.08] text-slate-100 shadow-[0_8px_24px_rgb(0,0,0,0.38)]',
-          navActive: 'bg-white/10 text-white font-semibold',
-          navInactive: 'text-slate-400 hover:text-white hover:bg-white/[0.04] font-medium',
-          bannerGradient: 'from-slate-900 via-indigo-950 to-slate-900 border border-white/10 shadow-xl',
+          borderStyle: 'border-white/[0.1]',
+          cardBg: 'bg-card border text-slate-100',
+          navActive: 'bg-white/15 text-white font-semibold',
+          navInactive: 'text-slate-400 hover:text-white hover:bg-white/[0.06] font-medium',
+          bannerGradient: 'from-indigo-950/60 via-slate-900/50 to-purple-950/55 border border-indigo-300/25 shadow-xl',
           themeBrand: 'Cosmic Obsidian'
         };
       case 'cyber':
         return {
-          bg: 'bg-[#010704]/90 text-emerald-100 selection:bg-emerald-500/30 selection:text-emerald-300',
+          bg: 'bg-transparent text-emerald-100 selection:bg-emerald-500/30 selection:text-emerald-300',
           container: 'max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-10 xl:pt-8 space-y-8 sm:space-y-10 md:space-y-12 relative z-10',
-          headerBg: 'bg-[#010704]/88 backdrop-blur-md border-b border-emerald-500/20 sticky top-0 z-50',
+          headerBg: 'liquid-header border-b border-emerald-400/20 sticky top-0 z-50',
           accentColor: 'text-emerald-400',
           borderStyle: 'border-emerald-500/20',
-          cardBg: 'bg-[#06140b]/92 border border-emerald-500/20 text-emerald-50 shadow-[0_8px_24px_rgb(0,0,0,0.45)]',
-          navActive: 'bg-emerald-500/15 text-emerald-300 font-semibold',
-          navInactive: 'text-emerald-400/70 hover:text-emerald-200 hover:bg-emerald-500/5 font-medium',
-          bannerGradient: 'from-slate-950 via-emerald-950 to-slate-950 border border-emerald-500/25 shadow-xl',
+          cardBg: 'bg-card border text-emerald-50',
+          navActive: 'bg-emerald-500/18 text-emerald-300 font-semibold',
+          navInactive: 'text-emerald-400/75 hover:text-emerald-200 hover:bg-emerald-500/10 font-medium',
+          bannerGradient: 'from-emerald-950/60 via-slate-950/55 to-teal-950/55 border border-emerald-400/25 shadow-xl',
           themeBrand: 'Cosmic Emerald'
         };
       case 'light':
         return {
-          bg: 'bg-[#f1f5f9]/95 text-slate-900 selection:bg-indigo-100 selection:text-indigo-900',
+          bg: 'bg-transparent text-slate-900 selection:bg-indigo-100 selection:text-indigo-900',
           container: 'max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-10 xl:pt-8 space-y-8 sm:space-y-10 md:space-y-12 relative z-10',
-          headerBg: 'bg-white/92 backdrop-blur-md border-b border-slate-200/90 sticky top-0 z-50 shadow-[0_1px_12px_rgba(15,23,42,0.05)]',
+          headerBg: 'liquid-header border-b border-slate-300/55 sticky top-0 z-50',
           accentColor: 'text-indigo-600',
-          borderStyle: 'border-slate-200/90',
-          cardBg: 'bg-white border border-slate-200/90 text-slate-900 shadow-[0_1px_3px_0_rgba(15,23,42,0.05),0_10px_25px_-5px_rgba(79,70,229,0.08)]',
-          navActive: 'bg-indigo-50 text-indigo-700 font-semibold shadow-xs',
-          navInactive: 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 font-medium',
-          bannerGradient: 'from-white via-indigo-50/95 to-sky-50/90 border border-indigo-200/90 shadow-[0_18px_45px_-12px_rgba(79,70,229,0.16)]',
+          borderStyle: 'border-slate-300/60',
+          cardBg: 'bg-card border text-slate-900',
+          navActive: 'bg-indigo-50/90 text-indigo-700 font-semibold shadow-xs',
+          navInactive: 'text-slate-600 hover:text-slate-900 hover:bg-white/60 font-medium',
+          bannerGradient: 'from-white/80 via-indigo-50/75 to-sky-50/75 border border-white/90 shadow-[0_18px_45px_-12px_rgba(79,70,229,0.16)]',
           themeBrand: 'Starlight Classic'
         };
       case 'slate':
       default:
         return {
-          bg: 'bg-[#030611]/90 text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200',
+          bg: 'bg-transparent text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200',
           container: 'max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-10 xl:pt-8 space-y-8 sm:space-y-10 md:space-y-12 relative z-10',
-          headerBg: 'bg-[#030611]/88 backdrop-blur-md border-b border-white/[0.07] sticky top-0 z-50',
+          headerBg: 'liquid-header border-b border-sky-400/15 sticky top-0 z-50',
           accentColor: 'text-cyan-400',
-          borderStyle: 'border-white/[0.07]',
-          cardBg: 'bg-[#0c1224]/92 border border-white/[0.07] text-slate-100 shadow-[0_8px_24px_rgb(0,0,0,0.42)]',
-          navActive: 'bg-cyan-500/15 text-cyan-300 font-semibold',
-          navInactive: 'text-slate-400 hover:text-cyan-200 hover:bg-cyan-500/5 font-medium',
-          bannerGradient: 'from-slate-950 via-cyan-950 to-slate-950 border border-cyan-500/20 shadow-xl',
+          borderStyle: 'border-white/[0.09]',
+          cardBg: 'bg-card border text-slate-100',
+          navActive: 'bg-cyan-500/18 text-cyan-300 font-semibold',
+          navInactive: 'text-slate-400 hover:text-cyan-200 hover:bg-cyan-500/10 font-medium',
+          bannerGradient: 'from-slate-950/60 via-cyan-950/50 to-blue-950/55 border border-cyan-400/25 shadow-xl',
           themeBrand: 'Cosmic Slate'
         };
     }
@@ -800,17 +801,8 @@ export default function App() {
   }
 
   return (
-    <div 
-      className={`min-h-screen font-sans transition-colors duration-500 relative ${themeStyles.bg} theme-${settings.theme}`}
-      style={{
-        backgroundColor: settings.theme === 'glass'
-          ? '#040614'
-          : settings.theme === 'slate'
-          ? '#030611'
-          : settings.theme === 'cyber'
-          ? '#010704'
-          : '#f1f5f9'
-      }}
+    <div
+      className={`min-h-screen font-sans transition-colors duration-300 relative ${themeStyles.bg} theme-${settings.theme}`}
     >
       {/* Top Route Progress Bar for Smooth Page Transitions */}
       <NavigationProgressBar activeKey={activeTab} theme={settings.theme} />
@@ -852,8 +844,8 @@ export default function App() {
               </div>
             </div>
 
-            {/* Executive Stylish Brand Wordmark (Syne) */}
-            <h1 className="font-brand text-lg sm:text-[20px] font-extrabold tracking-[-0.035em] leading-none whitespace-nowrap">
+            {/* Executive Brand Wordmark (Space Grotesk) */}
+            <h1 className="font-brand text-[21px] sm:text-[23px] font-bold tracking-[-0.04em] leading-none whitespace-nowrap">
               <span className={settings.theme === 'light' ? 'text-slate-900' : 'text-white'}>
                 Prep
               </span>
@@ -914,11 +906,17 @@ export default function App() {
                   {isActive && (
                     <motion.div
                       layoutId="activeDesktopSegment"
-                      className="absolute inset-0 bg-primary/20 border border-primary/55 rounded-xl -z-0"
+                      className={`absolute inset-0 rounded-xl -z-0 ${
+                        settings.theme === 'light'
+                          ? 'bg-white/95 border border-indigo-300/75'
+                          : 'bg-primary/22 border border-primary/55'
+                      }`}
                       style={{
-                        boxShadow: '0 0 18px -2px rgba(var(--glow-rgb, 129, 140, 248), 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22)'
+                        boxShadow: settings.theme === 'light'
+                          ? '0 4px 14px -2px rgba(79, 70, 229, 0.18), inset 0 1px 0 rgba(255, 255, 255, 1)'
+                          : '0 0 20px -2px rgba(var(--glow-rgb, 129, 140, 248), 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.34)'
                       }}
-                      transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
+                      transition={{ type: 'spring', stiffness: 480, damping: 32, mass: 0.6 }}
                     />
                   )}
                   <Icon
@@ -1010,11 +1008,17 @@ export default function App() {
               {isActive && (
                 <motion.div
                   layoutId="activeMobileTabPill"
-                  className="absolute inset-x-0.5 sm:inset-x-1 inset-y-0.5 rounded-2xl -z-0 bg-primary/22 border border-primary/55"
+                  className={`absolute inset-x-0.5 sm:inset-x-1 inset-y-0.5 rounded-2xl -z-0 ${
+                    settings.theme === 'light'
+                      ? 'bg-white/95 border border-indigo-300/75'
+                      : 'bg-primary/24 border border-primary/60'
+                  }`}
                   style={{
-                    boxShadow: '0 0 20px -2px rgba(var(--glow-rgb, 129, 140, 248), 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.24)'
+                    boxShadow: settings.theme === 'light'
+                      ? '0 4px 14px -2px rgba(79, 70, 229, 0.2), inset 0 1px 0 rgba(255, 255, 255, 1)'
+                      : '0 0 22px -2px rgba(var(--glow-rgb, 129, 140, 248), 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.34)'
                   }}
-                  transition={{ type: 'spring', stiffness: 500, damping: 34, mass: 0.65 }}
+                  transition={{ type: 'spring', stiffness: 480, damping: 32, mass: 0.65 }}
                 />
               )}
               <motion.div
@@ -1169,7 +1173,7 @@ export default function App() {
                   onAddTest={handleSaveMockTest}
                   onDeleteTest={handleDeleteMockTest}
                   theme={settings.theme}
-                  cardBgClass="bg-card/75 backdrop-blur-md"
+                  cardBgClass="bg-card"
                 />
               </Suspense>
             </div>
@@ -1184,7 +1188,7 @@ export default function App() {
                 description="Customize daily study targets, Pomodoro intervals, visual themes, clock formats, and local storage data."
                 themeBrand={themeStyles.themeBrand}
               />
-              <div className="bg-card border border-border rounded-3xl p-6 lg:p-8 shadow-sm space-y-10 md:space-y-12">
+              <div className="bg-card static-card-shell border border-border rounded-3xl p-6 lg:p-8 shadow-sm space-y-10 md:space-y-12">
                 <Suspense fallback={<LoadingFallback />}>
                   <SettingsTab
                     settings={settings}
@@ -1214,6 +1218,9 @@ export default function App() {
 
       {/* High-Performance Decoupled Scroll Progress & Top Handler */}
       <ScrollProgressAndTop theme={settings.theme} />
+
+      {/* Desktop PC-only smooth mouse drag-to-scroll with inertia */}
+      <DesktopDragScroll />
 
     </div>
   );

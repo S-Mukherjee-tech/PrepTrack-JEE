@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, KeyboardEvent, useMemo, memo } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Target, 
@@ -428,7 +429,7 @@ const TargetTracker = memo(function TargetTracker({ theme, cardBgClass, onTarget
   };
 
   return (
-    <div id="target-tracker-section" className={`bg-card rounded-3xl p-6 sm:p-7.5 shadow-sm border ${outlineBorder} ${cardBgClass} dashboard-card-gpu relative overflow-hidden`}>
+    <div id="target-tracker-section" className={`bg-card static-card-shell rounded-3xl p-6 sm:p-7.5 shadow-sm border ${outlineBorder} ${cardBgClass} dashboard-card-gpu relative overflow-hidden`}>
       
       {/* Pre-diffused Ambient Corner Bloom */}
       <div
@@ -444,17 +445,17 @@ const TargetTracker = memo(function TargetTracker({ theme, cardBgClass, onTarget
         }}
       />
 
-      {/* HEADER WITH COMMITMENT BADGE & TABS */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-white/10 pb-5 mb-6 select-none relative z-10">
+      {/* HEADER WITH COMMITMENT BADGE & LIQUID GLASS TABS */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border/60 pb-5 mb-6 select-none relative z-10">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <div className="p-2 rounded-xl bg-indigo-500/15 border border-indigo-400/35 text-indigo-300 shrink-0 shadow-[0_0_14px_rgba(129,140,248,0.28)]">
-              <Target className="w-5 h-5 text-indigo-300 animate-pulse" />
+              <Target className="w-5 h-5 text-indigo-300" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-lg font-bold font-display tracking-tight text-foreground">
-                  Target & Deadline Tracker
+                  Target &amp; Deadline Tracker
                 </h3>
                 <span className="inline-flex items-center gap-1 text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 shadow-[0_0_12px_rgba(16,185,129,0.2)]">
                   <Lock className="w-2.5 h-2.5" /> Locked Accountability
@@ -467,35 +468,41 @@ const TargetTracker = memo(function TargetTracker({ theme, cardBgClass, onTarget
           </div>
         </div>
 
-        {/* TABS */}
+        {/* TABS WITH SPRING MORPHING LIQUID GLASS PILL */}
         <div className="flex items-center max-w-full overflow-x-auto no-scrollbar glass-panel p-1.5 rounded-2xl shrink-0 gap-1">
-          <button
-            onClick={() => setActiveTab('active')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-xl transition-all font-sans cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === 'active' ? activeTabAccent : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.06]'
-            }`}
-          >
-            <Zap className="w-3.5 h-3.5" />
-            <span>Active Targets ({activeTargets.length})</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('achieved')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-xl transition-all font-sans cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === 'achieved' ? activeTabAccent : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.06]'
-            }`}
-          >
-            <Trophy className="w-3.5 h-3.5" />
-            <span>Achievements ({completedTargets.length})</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('scratchpad')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-xl transition-all font-sans cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === 'scratchpad' ? activeTabAccent : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.06]'
-            }`}
-          >
-            <FileText className="w-3.5 h-3.5" />
-            <span>Formulas Whiteboard</span>
-          </button>
+          {[
+            { id: 'active' as const, label: `Active Targets (${activeTargets.length})`, icon: Zap },
+            { id: 'achieved' as const, label: `Achievements (${completedTargets.length})`, icon: Trophy },
+            { id: 'scratchpad' as const, label: 'Formulas Whiteboard', icon: FileText },
+          ].map((tab) => {
+            const TabIcon = tab.icon;
+            const isTabActive = activeTab === tab.id;
+            return (
+              <motion.button
+                key={tab.id}
+                type="button"
+                whileTap={{ scale: 0.96 }}
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-xl transition-colors font-sans cursor-pointer whitespace-nowrap shrink-0 ${
+                  isTabActive
+                    ? theme === 'cyber' || theme === 'slate'
+                      ? 'text-slate-950 font-extrabold'
+                      : 'text-white font-bold'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.06]'
+                }`}
+              >
+                {isTabActive && (
+                  <motion.div
+                    layoutId="targetTrackerActiveTabPill"
+                    transition={{ type: 'spring', stiffness: 460, damping: 32, mass: 0.65 }}
+                    className={`absolute inset-0 rounded-xl -z-0 ${activeTabAccent}`}
+                  />
+                )}
+                <TabIcon className="w-3.5 h-3.5 relative z-10" />
+                <span className="relative z-10">{tab.label}</span>
+              </motion.button>
+            );
+          })}
         </div>
       </div>
 
@@ -553,29 +560,41 @@ const TargetTracker = memo(function TargetTracker({ theme, cardBgClass, onTarget
 
             {/* CADENCE & CATEGORY TOGGLE SELECTORS */}
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs pt-1">
-              {/* Cadence picker buttons */}
+              {/* Cadence picker buttons with spring layout pill */}
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-[10px] uppercase font-bold text-muted-foreground mr-1 font-mono">Cadence:</span>
-                {(['daily', 'weekly', 'monthly', 'custom'] as TargetCadence[]).map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => {
-                      setCadence(c);
-                      if (c === 'custom') setIsAddingExpanded(true);
-                    }}
-                    className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg capitalize border transition-all cursor-pointer ${
-                      cadence === c
-                        ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
-                        : 'bg-card/60 text-muted-foreground border-border/60 hover:text-foreground'
-                    }`}
-                  >
-                    {c === 'daily' && '⚡ Daily (Tonight)'}
-                    {c === 'weekly' && '📅 Weekly (Sunday)'}
-                    {c === 'monthly' && '🗓️ Monthly'}
-                    {c === 'custom' && '🎯 Custom Deadline'}
-                  </button>
-                ))}
+                {(['daily', 'weekly', 'monthly', 'custom'] as TargetCadence[]).map((c) => {
+                  const isCadenceActive = cadence === c;
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => {
+                        setCadence(c);
+                        if (c === 'custom') setIsAddingExpanded(true);
+                      }}
+                      className={`relative px-2.5 py-1 text-[11px] font-semibold rounded-lg capitalize border transition-colors cursor-pointer ${
+                        isCadenceActive
+                          ? 'border-indigo-400/50 text-indigo-300'
+                          : 'bg-card/60 text-muted-foreground border-border/60 hover:text-foreground'
+                      }`}
+                    >
+                      {isCadenceActive && (
+                        <motion.span
+                          layoutId="targetCadencePill"
+                          transition={{ type: 'spring', stiffness: 480, damping: 32 }}
+                          className="absolute inset-0 rounded-lg bg-indigo-500/20 border border-indigo-400/45 -z-0"
+                        />
+                      )}
+                      <span className="relative z-10">
+                        {c === 'daily' && '⚡ Daily (Tonight)'}
+                        {c === 'weekly' && '📅 Weekly (Sunday)'}
+                        {c === 'monthly' && '🗓️ Monthly'}
+                        {c === 'custom' && '🎯 Custom Deadline'}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Subject Category selector */}
@@ -598,30 +617,38 @@ const TargetTracker = memo(function TargetTracker({ theme, cardBgClass, onTarget
             </div>
 
             {/* Custom Date Picker row when custom is picked */}
-            {cadence === 'custom' && (
-              <div className="pt-2 border-t border-white/5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-indigo-400 shrink-0" />
-                  <span className="text-xs text-muted-foreground font-medium">Pick precise deadline date & time:</span>
-                </div>
-                <input
-                  type="datetime-local"
-                  value={customDeadlineDate}
-                  onChange={(e) => setCustomDeadlineDate(e.target.value)}
-                  className="bg-card border border-border/80 text-foreground text-xs rounded-lg px-3 py-1.5 outline-none focus:border-indigo-500 cursor-pointer font-numeric w-full sm:w-auto"
-                />
-              </div>
-            )}
+            <AnimatePresence>
+              {cadence === 'custom' && (
+                <motion.div
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  className="pt-2 border-t border-border/50 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3"
+                >
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-indigo-400 shrink-0" />
+                    <span className="text-xs text-muted-foreground font-medium">Pick precise deadline date &amp; time:</span>
+                  </div>
+                  <input
+                    type="datetime-local"
+                    value={customDeadlineDate}
+                    onChange={(e) => setCustomDeadlineDate(e.target.value)}
+                    className="bg-card border border-border/80 text-foreground text-xs rounded-lg px-3 py-1.5 outline-none focus:border-indigo-500 cursor-pointer font-numeric w-full sm:w-auto"
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* ACTIVE TARGETS LIST */}
           <div className="space-y-3">
             {activeTargets.length === 0 ? (
-              <div className="py-12 text-center text-xs text-muted-foreground border border-dashed border-white/10 rounded-2xl flex flex-col items-center justify-center gap-2.5">
-                <Target className="w-8 h-8 text-indigo-500/30 animate-pulse" />
+              <div className="py-12 text-center text-xs text-muted-foreground border border-dashed border-border/70 rounded-2xl flex flex-col items-center justify-center gap-2.5">
+                <Target className="w-8 h-8 text-indigo-500/40" />
                 <div className="space-y-1">
                   <span className="font-bold text-foreground block text-sm">No Active Targets Pending</span>
-                  <p className="text-muted-foreground/70 max-w-sm">
+                  <p className="text-muted-foreground/75 max-w-sm">
                     Lock in your first daily, weekly, or monthly milestone above to build peak momentum!
                   </p>
                 </div>
@@ -634,12 +661,12 @@ const TargetTracker = memo(function TargetTracker({ theme, cardBgClass, onTarget
                 return (
                   <div
                     key={target.id}
-                    className={`p-4 rounded-2xl border transition-all duration-300 relative group flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 ${
+                    className={`p-4 rounded-2xl border transition-all duration-200 relative group flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 liquid-sheen ${
                       isOverdue
-                        ? 'bg-rose-500/[0.04] border-rose-500/30 hover:border-rose-500/50'
+                        ? 'bg-rose-500/[0.06] border-rose-500/35 hover:border-rose-500/55'
                         : remaining.urgent
-                        ? 'bg-amber-500/[0.04] border-amber-500/30 hover:border-amber-500/50'
-                        : 'bg-card border-border hover:border-indigo-500/40'
+                        ? 'bg-amber-500/[0.06] border-amber-500/35 hover:border-amber-500/55'
+                        : 'glass-panel border-border/80 hover:border-indigo-500/45'
                     }`}
                   >
                     <div className="flex items-start gap-3.5 flex-1 min-w-0">
@@ -698,10 +725,10 @@ const TargetTracker = memo(function TargetTracker({ theme, cardBgClass, onTarget
                       {/* Time Remaining Badge */}
                       <div className={`flex items-center gap-1.5 text-xs font-numeric font-bold px-3 py-1 rounded-full border ${
                         isOverdue
-                          ? 'bg-rose-500/10 text-rose-400 border-rose-500/30 animate-pulse'
+                          ? 'bg-rose-500/12 text-rose-400 border-rose-500/35'
                           : remaining.urgent
-                          ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-                          : 'bg-indigo-500/10 text-indigo-400 border-indigo-500/30'
+                          ? 'bg-amber-500/12 text-amber-400 border-amber-500/35'
+                          : 'bg-indigo-500/12 text-indigo-400 border-indigo-500/35'
                       }`}>
                         <Clock className="w-3.5 h-3.5 shrink-0" />
                         <span>{remaining.text}</span>
@@ -711,7 +738,7 @@ const TargetTracker = memo(function TargetTracker({ theme, cardBgClass, onTarget
                       <div className="flex items-center gap-1.5">
                         <button
                           onClick={() => handleStartEdit(target)}
-                          className="px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground bg-accent/15 hover:bg-accent/30 rounded-lg border border-white/5 flex items-center gap-1 transition-all cursor-pointer"
+                          className="px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground bg-accent/15 hover:bg-accent/30 rounded-lg border border-border/60 flex items-center gap-1 transition-all cursor-pointer"
                           title="Edit target title or deadline"
                         >
                           <Edit3 className="w-3 h-3" /> Edit
@@ -721,7 +748,7 @@ const TargetTracker = memo(function TargetTracker({ theme, cardBgClass, onTarget
                         {isOverdue && (
                           <button
                             onClick={() => handleResetTarget(target)}
-                            className="px-2.5 py-1 text-[11px] font-bold text-amber-300 bg-amber-500/20 hover:bg-amber-500/30 rounded-lg border border-amber-500/40 flex items-center gap-1 transition-all cursor-pointer animate-pulse"
+                            className="px-2.5 py-1 text-[11px] font-bold text-amber-300 bg-amber-500/20 hover:bg-amber-500/30 rounded-lg border border-amber-500/45 flex items-center gap-1 transition-all cursor-pointer"
                             title="Reset this target for the next cycle"
                           >
                             <RotateCcw className="w-3 h-3" /> Reset Cycle
@@ -827,109 +854,118 @@ const TargetTracker = memo(function TargetTracker({ theme, cardBgClass, onTarget
             onChange={(e) => setScratchpadText(e.target.value)}
             placeholder="💡 Jot down formulas, high-yield organic reactions, difficult physics integrations, or daily strategic notes... Saved permanently to your device."
             rows={7}
-            className="w-full text-xs font-mono p-4 rounded-2xl bg-card border border-border/80 text-foreground placeholder:text-muted-foreground/45 focus:outline-none focus:border-indigo-500/50 transition-all leading-relaxed resize-none"
+            className="w-full text-xs font-mono p-4 rounded-2xl border border-border/80 text-foreground placeholder:text-muted-foreground/45 focus:outline-none focus:border-indigo-500/50 transition-all leading-relaxed resize-none"
           />
         </div>
       )}
 
       {/* EDIT TARGET MODAL (CRITICAL: Can edit, CANNOT delete!) */}
-      <AnimatePresence>
-        {editingTarget && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {editingTarget && (
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="w-full max-w-lg bg-card border border-border rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-lg"
             >
-              <div className="flex items-center justify-between border-b border-white/5 pb-3.5">
-                <div className="flex items-center gap-2">
-                  <Edit3 className="w-4.5 h-4.5 text-indigo-400" />
-                  <h3 className="text-base font-bold text-foreground">Edit Target & Deadline</h3>
-                </div>
-                <button
-                  onClick={() => setEditingTarget(null)}
-                  className="text-muted-foreground hover:text-foreground text-sm cursor-pointer p-1"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-muted-foreground mb-1">Target Title</label>
-                  <input
-                    type="text"
-                    value={editTitle}
-                    onChange={(e) => setEditTitle(e.target.value)}
-                    className="w-full bg-accent/20 border border-border text-xs rounded-xl px-3.5 py-2.5 font-medium text-foreground outline-none focus:border-indigo-500"
-                  />
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.94, y: 12 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                className="w-full max-w-lg liquid-modal rounded-3xl p-6 sm:p-7 space-y-5"
+              >
+                <div className="flex items-center justify-between border-b border-border/60 pb-3.5">
+                  <div className="flex items-center gap-2">
+                    <Edit3 className="w-4.5 h-4.5 text-indigo-400" />
+                    <h3 className="text-base font-bold text-foreground">Edit Target &amp; Deadline</h3>
+                  </div>
+                  <button
+                    onClick={() => setEditingTarget(null)}
+                    className="text-muted-foreground hover:text-foreground text-sm cursor-pointer p-1"
+                  >
+                    ✕
+                  </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-muted-foreground mb-1">Category</label>
-                    <select
-                      value={editCategory}
-                      onChange={(e) => setEditCategory(e.target.value as TargetCategory)}
-                      className="w-full bg-accent/20 border border-border text-xs rounded-xl px-3 py-2.5 font-medium text-foreground outline-none cursor-pointer"
-                    >
-                      <option value="general">General</option>
-                      <option value="physics">Physics</option>
-                      <option value="chemistry">Chemistry</option>
-                      <option value="math">Mathematics</option>
-                      <option value="revision">Revision</option>
-                      <option value="mock_test">Mock Test</option>
-                    </select>
+                    <label className="block text-xs font-semibold text-muted-foreground mb-1">Target Title</label>
+                    <input
+                      type="text"
+                      value={editTitle}
+                      onChange={(e) => setEditTitle(e.target.value)}
+                      className="w-full bg-accent/20 border border-border text-xs rounded-xl px-3.5 py-2.5 font-medium text-foreground outline-none focus:border-indigo-500"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label className="block text-xs font-semibold text-muted-foreground mb-1">Category</label>
+                      <select
+                        value={editCategory}
+                        onChange={(e) => setEditCategory(e.target.value as TargetCategory)}
+                        className="w-full bg-accent/20 border border-border text-xs rounded-xl px-3 py-2.5 font-medium text-foreground outline-none cursor-pointer"
+                      >
+                        <option value="general">General</option>
+                        <option value="physics">Physics</option>
+                        <option value="chemistry">Chemistry</option>
+                        <option value="math">Mathematics</option>
+                        <option value="revision">Revision</option>
+                        <option value="mock_test">Mock Test</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-muted-foreground mb-1">Target Deadline</label>
+                      <input
+                        type="datetime-local"
+                        value={editDeadline}
+                        onChange={(e) => setEditDeadline(e.target.value)}
+                        className="w-full bg-accent/20 border border-border text-xs rounded-xl px-3 py-2 font-medium text-foreground outline-none cursor-pointer"
+                      />
+                    </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-muted-foreground mb-1">Target Deadline</label>
+                    <label className="block text-xs font-semibold text-muted-foreground mb-1">Strategy / Notes</label>
                     <input
-                      type="datetime-local"
-                      value={editDeadline}
-                      onChange={(e) => setEditDeadline(e.target.value)}
-                      className="w-full bg-accent/20 border border-border text-xs rounded-xl px-3 py-2 font-medium text-foreground outline-none cursor-pointer"
+                      type="text"
+                      value={editNotes}
+                      onChange={(e) => setEditNotes(e.target.value)}
+                      placeholder="e.g. Focus on accuracy over speed..."
+                      className="w-full bg-accent/20 border border-border text-xs rounded-xl px-3.5 py-2.5 font-medium text-foreground outline-none focus:border-indigo-500"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-muted-foreground mb-1">Strategy / Notes</label>
-                  <input
-                    type="text"
-                    value={editNotes}
-                    onChange={(e) => setEditNotes(e.target.value)}
-                    placeholder="e.g. Focus on accuracy over speed..."
-                    className="w-full bg-accent/20 border border-border text-xs rounded-xl px-3.5 py-2.5 font-medium text-foreground outline-none focus:border-indigo-500"
-                  />
+                <div className="flex items-center justify-between pt-2 border-t border-border/60">
+                  <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                    <Lock className="w-3 h-3 text-amber-400" />
+                    Cannot be deleted. Discipline is commitment.
+                  </span>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => setEditingTarget(null)}
+                      className="px-4 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground rounded-xl transition-all cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleSaveEdit}
+                      className="cta-radiant px-5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl transition-all cursor-pointer active:scale-95"
+                    >
+                      Save Changes
+                    </button>
+                  </div>
                 </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-2 border-t border-white/5">
-                <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                  <Lock className="w-3 h-3 text-amber-400" />
-                  Cannot be deleted. Discipline is commitment.
-                </span>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setEditingTarget(null)}
-                    className="px-4 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground rounded-xl transition-all cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handleSaveEdit}
-                    className="px-5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl transition-all cursor-pointer shadow-sm active:scale-95"
-                  >
-                    Save Changes
-                  </button>
-                </div>
-              </div>
+              </motion.div>
             </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </div>
   );
 });

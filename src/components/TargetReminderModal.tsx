@@ -98,7 +98,7 @@ export const TargetReminderModal = memo(function TargetReminderModal({
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm sm:backdrop-blur-md select-none"
+          className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-lg select-none"
           style={{
             position: 'fixed',
             top: 0,
@@ -114,16 +114,24 @@ export const TargetReminderModal = memo(function TargetReminderModal({
           aria-label="Target Reminder Mission Briefing"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 8 }}
+            initial={{ opacity: 0, scale: 0.94, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 8 }}
-            transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-            className="w-full max-w-[480px] max-h-[82dvh] sm:max-h-[80dvh] bg-card border border-border/90 rounded-2xl sm:rounded-3xl shadow-2xl relative flex flex-col overflow-hidden text-left"
+            exit={{ opacity: 0, scale: 0.94, y: 12 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+            className="w-full max-w-[480px] max-h-[82dvh] sm:max-h-[80dvh] liquid-modal rounded-2xl sm:rounded-3xl relative flex flex-col overflow-hidden text-left"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Ambient Radial Aura */}
-            <div className="absolute top-0 right-0 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+            {/* Pre-diffused Ambient Corner Auras */}
+            <div
+              aria-hidden="true"
+              className="absolute -top-12 -right-12 w-56 h-56 rounded-full pointer-events-none"
+              style={{ background: 'radial-gradient(circle, rgba(99, 102, 241, 0.16) 0%, transparent 70%)' }}
+            />
+            <div
+              aria-hidden="true"
+              className="absolute -bottom-12 -left-12 w-56 h-56 rounded-full pointer-events-none"
+              style={{ background: 'radial-gradient(circle, rgba(16, 185, 129, 0.14) 0%, transparent 70%)' }}
+            />
 
             {/* Header (Pinned Top - Compact & Proportionate) */}
             <div className="p-3.5 sm:p-5 pb-2.5 sm:pb-3 border-b border-border/70 shrink-0 relative z-10 flex items-start justify-between gap-3">
@@ -154,19 +162,19 @@ export const TargetReminderModal = memo(function TargetReminderModal({
             <div className="overflow-y-auto overscroll-contain p-3.5 sm:p-5 space-y-3 sm:space-y-4 flex-1">
               {/* Target Status Overview Cards */}
               <div className="grid grid-cols-3 gap-2">
-                <div className="p-2 sm:p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-center space-y-0.5">
+                <div className="p-2 sm:p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-center space-y-0.5">
                   <span className="text-[9px] uppercase font-bold tracking-wider text-indigo-400 block font-mono">Active</span>
-                  <span className="text-sm sm:text-base font-bold font-numeric text-white">{activeTargets.length}</span>
+                  <span className="text-sm sm:text-base font-bold font-numeric text-foreground">{activeTargets.length}</span>
                 </div>
-                <div className="p-2 sm:p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center space-y-0.5">
+                <div className="p-2 sm:p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-center space-y-0.5">
                   <span className="text-[9px] uppercase font-bold tracking-wider text-emerald-400 block font-mono">Achieved</span>
-                  <span className="text-sm sm:text-base font-bold font-numeric text-white">{achievedTargets.length}</span>
+                  <span className="text-sm sm:text-base font-bold font-numeric text-foreground">{achievedTargets.length}</span>
                 </div>
                 <div className={`p-2 sm:p-2.5 rounded-xl border text-center space-y-0.5 ${
-                  overdueCount > 0 ? 'bg-rose-500/15 border-rose-500/30 text-rose-300 animate-pulse' : 'bg-accent/15 border-border text-muted-foreground'
+                  overdueCount > 0 ? 'bg-rose-500/15 border-rose-500/35 text-rose-400' : 'bg-accent/15 border-border text-muted-foreground'
                 }`}>
                   <span className="text-[9px] uppercase font-bold tracking-wider block font-mono">Overdue</span>
-                  <span className="text-sm sm:text-base font-bold font-numeric text-white">{overdueCount}</span>
+                  <span className="text-sm sm:text-base font-bold font-numeric text-foreground">{overdueCount}</span>
                 </div>
               </div>
 
@@ -213,13 +221,13 @@ export const TargetReminderModal = memo(function TargetReminderModal({
               </div>
 
               {/* Inspirational Daily Quote - Compact */}
-              <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5 text-[11px] text-muted-foreground italic leading-relaxed text-center">
+              <div className="p-2.5 rounded-xl bg-accent/15 border border-border/60 text-[11px] text-muted-foreground italic leading-relaxed text-center">
                 {MOTIVATIONAL_QUOTES[quoteIndex]}
               </div>
             </div>
 
             {/* Footer (Pinned Bottom - ALWAYS visible without scroll) */}
-            <div className="p-3 sm:p-4 border-t border-border/70 shrink-0 relative z-10 bg-card/95 flex items-center justify-between gap-2.5">
+            <div className="p-3 sm:p-4 border-t border-border/70 shrink-0 relative z-10 flex items-center justify-between gap-2.5">
               <span className="text-[10px] text-muted-foreground items-center gap-1.5 select-none hidden sm:flex">
                 <Shield className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 Locked Commitment
@@ -228,13 +236,13 @@ export const TargetReminderModal = memo(function TargetReminderModal({
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 <button
                   onClick={onClose}
-                  className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-accent/20 hover:bg-accent/35 active:scale-95 text-foreground text-xs font-semibold transition-all cursor-pointer min-h-[40px] flex items-center justify-center"
+                  className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl liquid-glass active:scale-95 text-foreground text-xs font-semibold transition-all cursor-pointer min-h-[40px] flex items-center justify-center"
                 >
                   Dismiss
                 </button>
                 <button
                   onClick={handleGoToTargets}
-                  className="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md min-h-[40px]"
+                  className="cta-radiant flex-1 sm:flex-none px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer min-h-[40px]"
                 >
                   <span>Open Target Tracker</span>
                   <ArrowRight className="w-3.5 h-3.5" />

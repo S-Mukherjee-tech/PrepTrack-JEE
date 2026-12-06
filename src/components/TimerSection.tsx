@@ -463,51 +463,29 @@ const TimerSection = memo(function TimerSection({ settings, onSaveSession, curre
     'bg-indigo-500/15 text-indigo-300 border border-indigo-400/40 shadow-[0_0_14px_rgba(129,140,248,0.28)]';
 
   return (
-    <motion.div
-      animate={isRunning && !isPaused ? {
-        boxShadow: isThemeCyber ? [
-          "0 12px 34px -10px rgba(16,185,129,0.28), 0 0 24px -4px rgba(16,185,129,0.24)",
-          "0 18px 46px 2px rgba(16,185,129,0.48), 0 0 36px 2px rgba(16,185,129,0.38)",
-          "0 12px 34px -10px rgba(16,185,129,0.28), 0 0 24px -4px rgba(16,185,129,0.24)"
-        ] : isThemeLight ? [
-          "0 12px 34px -10px rgba(79,70,229,0.18), 0 0 20px -4px rgba(79,70,229,0.18)",
-          "0 18px 44px 2px rgba(79,70,229,0.32), 0 0 32px 2px rgba(79,70,229,0.28)",
-          "0 12px 34px -10px rgba(79,70,229,0.18), 0 0 20px -4px rgba(79,70,229,0.18)"
-        ] : isThemeSlate ? [
-          "0 12px 34px -10px rgba(6,182,212,0.28), 0 0 24px -4px rgba(6,182,212,0.24)",
-          "0 18px 46px 2px rgba(6,182,212,0.48), 0 0 36px 2px rgba(6,182,212,0.38)",
-          "0 12px 34px -10px rgba(6,182,212,0.28), 0 0 24px -4px rgba(6,182,212,0.24)"
-        ] : [
-          "0 12px 34px -10px rgba(129,140,248,0.28), 0 0 24px -4px rgba(129,140,248,0.24)",
-          "0 18px 46px 2px rgba(129,140,248,0.48), 0 0 36px 2px rgba(129,140,248,0.38)",
-          "0 12px 34px -10px rgba(129,140,248,0.28), 0 0 24px -4px rgba(129,140,248,0.24)"
-        ]
-      } : {}}
-      transition={{
-        repeat: Infinity,
-        duration: 3,
-        ease: "easeInOut"
-      }}
+    <div
       id="study-timer-container"
-      className="bg-card border border-border squircle-card p-6 lg:p-8 shadow-xl flex flex-col md:flex-row gap-8 items-center relative overflow-hidden dashboard-card-gpu glass-panel group/timer"
+      className="bg-card border border-border squircle-card p-6 lg:p-8 flex flex-col md:flex-row gap-8 items-center relative overflow-hidden dashboard-card-gpu glass-panel group/timer"
     >
-      {/* Pre-diffused Ambient Corner Bloom (zero CSS filter blur cost) */}
-      <div
+      {/* Pre-diffused Ambient Corner Bloom (GPU compositor-only breathing when active) */}
+      <motion.div
         aria-hidden="true"
-        className="absolute -top-20 -right-20 w-72 h-72 rounded-full pointer-events-none opacity-80 group-hover/timer:opacity-100 transition-opacity duration-300"
+        animate={isRunning && !isPaused ? { opacity: [0.65, 1, 0.65], scale: [1, 1.08, 1] } : { opacity: 0.78, scale: 1 }}
+        transition={isRunning && !isPaused ? { repeat: Infinity, duration: 3.4, ease: 'easeInOut' } : { duration: 0.3 }}
+        className="absolute -top-20 -right-20 w-80 h-80 rounded-full pointer-events-none"
         style={{
-          background: `radial-gradient(circle, rgba(${dialGlowRgb}, 0.22) 0%, rgba(${dialGlowRgb}, 0.06) 45%, transparent 72%)`
+          background: `radial-gradient(circle, rgba(${dialGlowRgb}, 0.28) 0%, rgba(${dialGlowRgb}, 0.08) 45%, transparent 72%)`
         }}
       />
 
       {/* Circle visual progress & displays */}
       <div className="relative flex flex-col items-center justify-center shrink-0">
-        {/* Always-present radial dial aura — serene glow when prepared, breathing bloom when active */}
-        <div
+        {/* Radial dial aura — serene glow when prepared, compositor-smooth breath when active */}
+        <motion.div
           aria-hidden="true"
-          className={`absolute -inset-6 rounded-full pointer-events-none z-0 transition-opacity duration-300 ${
-            isRunning && !isPaused ? 'opacity-100 animate-pulse' : 'opacity-65 group-hover/timer:opacity-95'
-          }`}
+          animate={isRunning && !isPaused ? { opacity: [0.65, 1, 0.65], scale: [0.98, 1.06, 0.98] } : { opacity: 0.65, scale: 1 }}
+          transition={isRunning && !isPaused ? { repeat: Infinity, duration: 2.8, ease: 'easeInOut' } : { duration: 0.3 }}
+          className="absolute -inset-6 rounded-full pointer-events-none z-0 group-hover/timer:opacity-95"
           style={{
             background: `radial-gradient(circle, ${timerGlowColor} 0%, rgba(${dialGlowRgb}, 0.16) 44%, transparent 72%)`
           }}
@@ -580,28 +558,43 @@ const TimerSection = memo(function TimerSection({ settings, onSaveSession, curre
             />
           </svg>
 
-          {/* Core glass ring overlay with luminous inner shadow */}
+          {/* Convex Liquid Glass Lens Core with Upper Specular Arc */}
           <div
-            className={`absolute w-[180px] h-[180px] rounded-full border-2 flex flex-col items-center justify-center z-10 transition-all duration-300 ${
+            className={`absolute w-[180px] h-[180px] rounded-full border-2 flex flex-col items-center justify-center z-10 overflow-hidden backdrop-blur-2xl saturate-[175%] transition-all duration-300 ${
               isRunning && !isPaused
-                ? isThemeCyber ? 'border-emerald-400/75 bg-slate-950/90' :
-                  isThemeLight ? 'border-indigo-500/80 bg-white/95' :
-                  isThemeSlate ? 'border-cyan-400/75 bg-slate-950/90' :
-                  'border-indigo-400/75 bg-slate-950/90'
-                : isThemeCyber ? 'border-emerald-400/40 bg-slate-950/88' :
-                  isThemeLight ? 'border-indigo-300/80 bg-white/95' :
-                  isThemeSlate ? 'border-cyan-400/45 bg-slate-950/88' :
-                  'border-indigo-400/45 bg-slate-950/88'
+                ? isThemeCyber ? 'border-emerald-400/75 bg-emerald-950/55' :
+                  isThemeLight ? 'border-indigo-500/80 bg-white/82' :
+                  isThemeSlate ? 'border-cyan-400/75 bg-slate-950/55' :
+                  'border-indigo-400/75 bg-slate-950/55'
+                : isThemeCyber ? 'border-emerald-400/45 bg-emerald-950/48' :
+                  isThemeLight ? 'border-indigo-300/85 bg-white/78' :
+                  isThemeSlate ? 'border-cyan-400/45 bg-slate-950/48' :
+                  'border-indigo-400/45 bg-slate-950/48'
             }`}
             style={{
-              boxShadow: isRunning && !isPaused
-                ? `inset 0 0 30px rgba(${dialGlowRgb}, 0.38), 0 0 34px rgba(${dialGlowRgb}, 0.38)`
-                : `inset 0 0 24px rgba(${dialGlowRgb}, 0.2), 0 0 22px rgba(${dialGlowRgb}, 0.2)`,
+              boxShadow: isThemeLight
+                ? isRunning && !isPaused
+                  ? `inset 0 2px 10px rgba(255, 255, 255, 1), inset 0 -10px 24px rgba(${dialGlowRgb}, 0.14), 0 0 34px rgba(${dialGlowRgb}, 0.25)`
+                  : `inset 0 2px 8px rgba(255, 255, 255, 1), inset 0 -8px 20px rgba(${dialGlowRgb}, 0.08), 0 0 20px rgba(${dialGlowRgb}, 0.15)`
+                : isRunning && !isPaused
+                ? `inset 0 1.5px 0 rgba(255, 255, 255, 0.36), inset 0 0 32px rgba(${dialGlowRgb}, 0.38), 0 0 34px rgba(${dialGlowRgb}, 0.38)`
+                : `inset 0 1.5px 0 rgba(255, 255, 255, 0.28), inset 0 0 24px rgba(${dialGlowRgb}, 0.2), 0 0 22px rgba(${dialGlowRgb}, 0.2)`,
             }}
           >
-            <span className={`text-[9px] uppercase tracking-wider font-bold flex items-center gap-1.5 mb-1 px-2.5 py-0.5 rounded-full ${badgeThemeClass}`}>
+            {/* Upper Convex Glass Specular Arc Reflection */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-3 top-1.5 h-16 rounded-t-full pointer-events-none"
+              style={{
+                background: isThemeLight
+                  ? 'linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, transparent 100%)'
+                  : 'linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, transparent 100%)',
+              }}
+            />
+
+            <span className={`relative z-10 text-[9px] uppercase tracking-wider font-bold flex items-center gap-1.5 mb-1 px-2.5 py-0.5 rounded-full ${badgeThemeClass}`}>
               {mode === 'normal' && <Timer className="w-3 h-3" />}
-              {mode === 'pomodoro' && (pomodoroStage === 'work' ? <Award className="w-3 h-3 animate-bounce" /> : <Coffee className="w-3 h-3" />)}
+              {mode === 'pomodoro' && (pomodoroStage === 'work' ? <Award className="w-3 h-3" /> : <Coffee className="w-3 h-3" />)}
               {mode === 'test' && <BookOpen className="w-3 h-3" />}
               {mode === 'normal' && 'Normal Study'}
               {mode === 'pomodoro' && `Pomodoro: ${pomodoroStage}`}
@@ -776,11 +769,19 @@ const TimerSection = memo(function TimerSection({ settings, onSaveSession, curre
         </div>
 
         {/* Minimum time notice */}
-        {minTimeNotice && (
-          <div className="w-full py-2.5 px-3.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-semibold text-center animate-fade-in shadow-[0_0_16px_rgba(245,158,11,0.2)]">
-            {minTimeNotice}
-          </div>
-        )}
+        <AnimatePresence>
+          {minTimeNotice && (
+            <motion.div
+              initial={{ opacity: 0, y: -6, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.98 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full py-2.5 px-3.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-semibold text-center shadow-[0_0_16px_rgba(245,158,11,0.2)]"
+            >
+              {minTimeNotice}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Timer Control CTA Buttons */}
         <div className="pt-2 flex flex-wrap gap-3">
@@ -898,23 +899,20 @@ const TimerSection = memo(function TimerSection({ settings, onSaveSession, curre
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className={`absolute inset-0 z-50 flex flex-col items-center justify-center p-6 text-center backdrop-blur-md ${
-              settings.theme === 'glass' ? 'bg-[#0f0c1b]/95' :
-              settings.theme === 'cyber' ? 'bg-[#030e0a]/95' :
-              settings.theme === 'light' ? 'bg-white/95' : 'bg-[#0f172a]/95'
-            }`}
+            className="absolute inset-0 z-50 flex flex-col items-center justify-center p-6 text-center bg-black/55 backdrop-blur-xl"
           >
             <motion.div
-              initial={{ scale: 0.9, y: 15 }}
+              initial={{ scale: 0.94, y: 12 }}
               animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 15 }}
-              className="max-w-md space-y-4 p-5 rounded-3xl border border-border bg-card shadow-xl"
+              exit={{ scale: 0.94, y: 12 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+              className="max-w-md space-y-4 p-6 rounded-3xl liquid-modal"
             >
               <div className="flex justify-center">
                 <div className={`p-4 rounded-full ${
                   visualNotification.type === 'work_done' ? 'bg-emerald-500/15 text-emerald-400' :
                   visualNotification.type === 'break_done' ? 'bg-indigo-500/15 text-indigo-400' : 'bg-rose-500/15 text-rose-400'
-                } animate-bounce`}>
+                }`}>
                   {visualNotification.type === 'work_done' && <Award className="w-7 h-7" />}
                   {visualNotification.type === 'break_done' && <Coffee className="w-7 h-7" />}
                   {visualNotification.type === 'test_done' && <BookOpen className="w-7 h-7" />}
@@ -941,13 +939,12 @@ const TimerSection = memo(function TimerSection({ settings, onSaveSession, curre
                   <button
                     onClick={() => {
                       setVisualNotification(null);
-                      // Start break
                       setIsRunning(true);
                       setIsPaused(false);
                       setTimeElapsed(0);
                     }}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer hover:brightness-110 shadow-lg ${
-                      settings.theme === 'cyber' ? 'bg-emerald-600 shadow-emerald-500/15' : 'bg-indigo-600 shadow-indigo-500/15'
+                    className={`cta-radiant px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer ${
+                      settings.theme === 'cyber' ? 'bg-emerald-600' : 'bg-indigo-600'
                     }`}
                   >
                     Start Break Interval ({settings.pomodoroBreakDuration}m) ☕
@@ -956,7 +953,7 @@ const TimerSection = memo(function TimerSection({ settings, onSaveSession, curre
 
                 <button
                   onClick={() => setVisualNotification(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-accent/25 hover:bg-accent/40 border border-border text-foreground transition-all cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs font-bold liquid-glass text-foreground transition-all cursor-pointer"
                 >
                   {visualNotification.type === 'work_done' ? 'Close & Review' : 'Awesome, Let\'s Go!'}
                 </button>
@@ -965,7 +962,7 @@ const TimerSection = memo(function TimerSection({ settings, onSaveSession, curre
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 });
 

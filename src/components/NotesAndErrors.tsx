@@ -5,16 +5,12 @@ import PageTransition, { NOTES_SUBTAB_ORDER } from './PageTransition';
 import { 
   Trash2, 
   AlertCircle, 
-  BookOpen, 
   Star, 
   Sparkles, 
   Filter, 
   Plus, 
-  Check, 
   AlertTriangle, 
-  CheckCircle2, 
-  Tag as TagIcon,
-  Bookmark
+  CheckCircle2 
 } from 'lucide-react';
 import { sanitizeInput, limitStringLength } from '../utils/security';
 
@@ -173,11 +169,11 @@ const NotesAndErrors = memo(function NotesAndErrors({
   };
 
   return (
-    <div className="bg-card border border-border rounded-3xl p-6 lg:p-8 shadow-sm space-y-6">
+    <div className="bg-card static-card-shell border border-border rounded-3xl p-6 lg:p-8 shadow-sm space-y-6">
       
       {/* Tab Switchers and Subject Filter */}
       <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between border-b border-border/60 pb-5">
-        <div className="flex max-w-full overflow-x-auto no-scrollbar bg-accent/20 border border-border p-1 rounded-xl text-xs gap-1.5 self-start relative">
+        <div className="flex max-w-full overflow-x-auto no-scrollbar glass-panel p-1 rounded-xl text-xs gap-1.5 self-start relative">
           {[
             { id: 'error' as const, label: 'Error Book (Mistakes Log)', icon: AlertCircle, iconColor: 'text-rose-500' },
             { id: 'special' as const, label: 'Special Importance Book', icon: Star, iconColor: 'text-amber-500 fill-amber-500/10' },
@@ -198,11 +194,11 @@ const NotesAndErrors = memo(function NotesAndErrors({
                 {isActive && (
                   <motion.div
                     layoutId="notesSubTabIndicator"
-                    className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-sm"
+                    className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
                     transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
                   />
                 )}
-                <Icon className={`w-4 h-4 z-10 shrink-0 ${tab.iconColor}`} />
+                <Icon className={`w-4 h-4 z-10 shrink-0 ${isActive ? 'text-white' : tab.iconColor}`} />
                 <span className="z-10">{tab.label}</span>
               </motion.button>
             );
@@ -215,7 +211,7 @@ const NotesAndErrors = memo(function NotesAndErrors({
             <Filter className="w-3.5 h-3.5 text-indigo-500" /> Filter Subject:
           </span>
 
-          <div className="flex flex-wrap bg-accent/15 border border-border rounded-xl p-1 text-xs gap-1 relative max-w-full overflow-x-auto no-scrollbar">
+          <div className="flex flex-wrap glass-panel rounded-xl p-1 text-xs gap-1 relative max-w-full overflow-x-auto no-scrollbar">
             {(['all', 'physics', 'chemistry', 'math', 'general'] as const).map((sub) => {
               const isSelected = subjectFilter === sub;
               return (
@@ -232,7 +228,7 @@ const NotesAndErrors = memo(function NotesAndErrors({
                   {isSelected && (
                     <motion.div
                       layoutId="notesSubjectFilterIndicator"
-                      className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-xs"
+                      className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
                       transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
                     />
                   )}
@@ -248,25 +244,34 @@ const NotesAndErrors = memo(function NotesAndErrors({
       {/* ERROR BOOK TAB */}
       {activeTab === 'error' && (
         <div className="space-y-6">
-          <div className="flex justify-between items-center bg-rose-500/5 border border-rose-500/10 rounded-2xl p-4">
+          <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 glass-panel liquid-sheen border-rose-500/20 rounded-2xl p-4">
             <div className="space-y-0.5">
               <span className="text-xs font-bold text-rose-500 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 animate-spin" /> Log Your Mistake Patterns
+                <Sparkles className="w-3.5 h-3.5" /> Log Your Mistake Patterns
               </span>
               <p className="text-[11px] text-muted-foreground">JEE is won by correcting errors. Review this book before exams to identify and tackle repeating traps.</p>
             </div>
 
-            <button
+            <motion.button
+              whileTap={{ scale: 0.96 }}
               onClick={() => setShowErrorForm(!showErrorForm)}
-              className="bg-rose-600/10 text-rose-500 hover:bg-rose-600 hover:text-white font-bold text-xs py-2 px-4 rounded-xl border border-rose-500/20 cursor-pointer transition-all flex items-center gap-1.5 shrink-0"
+              className="bg-rose-600/12 text-rose-500 hover:bg-rose-600 hover:text-white font-bold text-xs py-2 px-4 rounded-xl border border-rose-500/25 cursor-pointer transition-all flex items-center justify-center gap-1.5 shrink-0"
             >
-              <Plus className="w-4 h-4" /> {showErrorForm ? 'Close Editor' : 'Log New Mistake'}
-            </button>
+              <Plus className={`w-4 h-4 transition-transform duration-200 ${showErrorForm ? 'rotate-45' : ''}`} /> {showErrorForm ? 'Close Editor' : 'Log New Mistake'}
+            </motion.button>
           </div>
 
           {/* Form to log error */}
+          <AnimatePresence initial={false}>
           {showErrorForm && (
-            <form onSubmit={handleCreateErrorItem} className="bg-accent/10 border border-border/80 rounded-2xl p-5 space-y-4 animate-[fadeIn_0.2s_ease-out]">
+            <motion.form
+              initial={{ opacity: 0, y: -10, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.99 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              onSubmit={handleCreateErrorItem}
+              className="glass-panel rounded-2xl p-5 space-y-4"
+            >
               <h4 className="text-sm font-bold text-foreground">Log Mistake & Trap Info</h4>
               {formError && (
                 <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs font-semibold text-rose-400">
@@ -281,7 +286,7 @@ const NotesAndErrors = memo(function NotesAndErrors({
                     id="err-subject-select"
                     value={errSubject}
                     onChange={(e) => setErrSubject(e.target.value as Subject)}
-                    className="w-full bg-card border border-border text-xs rounded-lg px-3 py-2 outline-none focus:border-indigo-500/50"
+                    className="w-full text-xs rounded-lg px-3 py-2 outline-none"
                   >
                     <option value="physics">Physics</option>
                     <option value="chemistry">Chemistry</option>
@@ -298,26 +303,26 @@ const NotesAndErrors = memo(function NotesAndErrors({
                     placeholder="e.g. Ionic Equilibrium solubility traps"
                     value={errChapter}
                     onChange={(e) => setErrChapter(e.target.value)}
-                    className="w-full bg-card border border-border text-xs rounded-lg px-3 py-2 outline-none"
+                    className="w-full text-xs rounded-lg px-3 py-2 outline-none"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-muted-foreground mb-1">Difficulty Rating <span className="text-[10px] font-normal text-muted-foreground/60">(Optional)</span></label>
-                  <div className="flex bg-card border border-border rounded-lg p-0.5 text-xs h-[34px] items-center">
+                  <div className="flex bg-accent/10 border border-border rounded-lg p-0.5 text-xs h-[34px] items-center relative">
                     {(['low', 'medium', 'high'] as const).map((level) => {
                       const isActive = errDifficulty === level;
                       const activeColors = {
-                        low: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20',
-                        medium: 'bg-amber-500/10 text-amber-500 border-amber-500/20',
-                        high: 'bg-rose-500/10 text-rose-500 border-rose-500/20',
+                        low: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30',
+                        medium: 'bg-amber-500/15 text-amber-500 border-amber-500/30',
+                        high: 'bg-rose-500/15 text-rose-500 border-rose-500/30',
                       };
                       return (
                         <button
                           type="button"
                           key={level}
                           onClick={() => setErrDifficulty(errDifficulty === level ? undefined : level)}
-                          className={`flex-1 py-1 rounded-md text-[10px] font-bold uppercase transition-all select-none cursor-pointer ${
+                          className={`flex-1 py-1 rounded-md text-[10px] font-bold uppercase transition-all select-none cursor-pointer relative ${
                             isActive
                               ? `${activeColors[level]} border font-black`
                               : 'text-muted-foreground hover:text-foreground'
@@ -338,7 +343,7 @@ const NotesAndErrors = memo(function NotesAndErrors({
                   placeholder="e.g. Forgot standard negative sign in entropy values, or missed the volume expansion variable."
                   value={errMistake}
                   onChange={(e) => setErrMistake(e.target.value)}
-                  className="w-full bg-card border border-border text-xs rounded-lg px-3 py-2 h-20 outline-none"
+                  className="w-full text-xs rounded-lg px-3 py-2 h-20 outline-none"
                 />
               </div>
 
@@ -349,12 +354,12 @@ const NotesAndErrors = memo(function NotesAndErrors({
                   placeholder="e.g. Always take initial molar values to compute Ksp. Let S = Solubility, carefully double check exponents."
                   value={errCorrection}
                   onChange={(e) => setErrCorrection(e.target.value)}
-                  className="w-full bg-card border border-border text-xs rounded-lg px-3 py-2 h-20 outline-none"
+                  className="w-full text-xs rounded-lg px-3 py-2 h-20 outline-none"
                 />
               </div>
 
               {/* Tag labels input field */}
-              <div className="space-y-3 bg-accent/5 p-3 rounded-xl border border-border/60">
+              <div className="space-y-3 bg-accent/10 p-3 rounded-xl border border-border/60">
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-bold text-foreground">
                     Labels / Mistake Classification Tags
@@ -369,7 +374,7 @@ const NotesAndErrors = memo(function NotesAndErrors({
                   {errTags.map((tag) => (
                     <span 
                       key={tag} 
-                      className="inline-flex items-center gap-1 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded-lg text-xs font-semibold"
+                      className="inline-flex items-center gap-1 bg-indigo-500/12 text-indigo-400 border border-indigo-500/25 px-2 py-0.5 rounded-lg text-xs font-semibold"
                     >
                       #{tag}
                       <button
@@ -400,8 +405,8 @@ const NotesAndErrors = memo(function NotesAndErrors({
                           onClick={() => togglePresetTag(preset)}
                           className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer ${
                             isSelected 
-                              ? 'bg-indigo-600 text-white border-indigo-500' 
-                              : 'bg-card border-border/80 text-muted-foreground hover:border-indigo-400/50 hover:text-foreground'
+                              ? 'bg-indigo-600 text-white border-indigo-500 shadow-xs' 
+                              : 'bg-accent/10 border-border/80 text-muted-foreground hover:border-indigo-400/50 hover:text-foreground'
                           }`}
                         >
                           {preset}
@@ -419,12 +424,12 @@ const NotesAndErrors = memo(function NotesAndErrors({
                     value={tagInput}
                     onChange={(e) => setTagInput(e.target.value)}
                     onKeyDown={handleKeyDownTag}
-                    className="flex-1 bg-card border border-border text-xs rounded-lg px-3 py-2 outline-none focus:border-indigo-500/50"
+                    className="flex-1 text-xs rounded-lg px-3 py-2 outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleAddCustomTag}
-                    className="bg-accent/30 hover:bg-accent/50 border border-border text-foreground font-semibold text-xs px-3 rounded-lg cursor-pointer transition-all"
+                    className="bg-accent/25 hover:bg-accent/45 border border-border text-foreground font-semibold text-xs px-3 rounded-lg cursor-pointer transition-all"
                   >
                     Add
                   </button>
@@ -435,19 +440,20 @@ const NotesAndErrors = memo(function NotesAndErrors({
                 <button
                   type="button"
                   onClick={() => setShowErrorForm(false)}
-                  className="border border-border text-muted-foreground hover:bg-card text-xs py-2 px-4 rounded-xl"
+                  className="border border-border text-muted-foreground hover:bg-accent/20 text-xs py-2 px-4 rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs py-2 px-5 rounded-xl"
+                  className="cta-radiant bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs py-2 px-5 rounded-xl cursor-pointer"
                 >
                   Save to Error Book
                 </button>
               </div>
-            </form>
+            </motion.form>
           )}
+          </AnimatePresence>
 
           {/* Difficulty & Tag Filter Bar */}
           {errorItems.length > 0 && (
@@ -457,21 +463,31 @@ const NotesAndErrors = memo(function NotesAndErrors({
                   <span className="text-muted-foreground font-semibold flex items-center gap-1">
                     <Filter className="w-3 h-3 text-rose-500" /> Difficulty:
                   </span>
-                  <div className="flex bg-accent/15 border border-border rounded-lg p-1 gap-1 flex-wrap">
-                    {(['all', 'low', 'medium', 'high'] as const).map((level) => (
-                      <button
-                        key={level}
-                        type="button"
-                        onClick={() => setDifficultyFilter(level)}
-                        className={`px-2.5 py-1 rounded-md font-bold text-[10px] uppercase cursor-pointer transition-all ${
-                          difficultyFilter === level
-                            ? 'bg-primary text-primary-foreground shadow-xs scale-[1.01]'
-                            : 'bg-accent/10 border border-border/30 text-muted-foreground hover:text-foreground hover:bg-accent/35 hover:border-border/60'
-                        }`}
-                      >
-                        {level}
-                      </button>
-                    ))}
+                  <div className="flex glass-panel rounded-xl p-1 gap-1 flex-wrap relative">
+                    {(['all', 'low', 'medium', 'high'] as const).map((level) => {
+                      const isSelected = difficultyFilter === level;
+                      return (
+                        <button
+                          key={level}
+                          type="button"
+                          onClick={() => setDifficultyFilter(level)}
+                          className={`px-2.5 py-1 rounded-lg font-bold text-[10px] uppercase cursor-pointer transition-colors relative select-none ${
+                            isSelected
+                              ? 'text-primary-foreground'
+                              : 'text-muted-foreground hover:text-foreground'
+                          }`}
+                        >
+                          {isSelected && (
+                            <motion.div
+                              layoutId="notesDifficultyFilterIndicator"
+                              className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_3px_10px_-2px_rgba(var(--glow-rgb),0.4),inset_0_1px_0_rgba(255,255,255,0.3)]"
+                              transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
+                            />
+                          )}
+                          <span className="relative z-10">{level}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
                 <div className="text-[10px] text-muted-foreground font-sans font-medium">
@@ -485,30 +501,44 @@ const NotesAndErrors = memo(function NotesAndErrors({
                   <span className="text-muted-foreground font-semibold flex items-center gap-1 shrink-0">
                     <Filter className="w-3 h-3 text-indigo-500" /> Weakness Label:
                   </span>
-                  <div className="flex flex-wrap gap-1 items-center">
+                  <div className="flex flex-wrap gap-1 items-center relative">
                     <button
                       type="button"
                       onClick={() => setTagFilter('all')}
-                      className={`px-2.5 py-1 rounded-md font-bold text-[10px] cursor-pointer transition-all ${
+                      className={`px-2.5 py-1 rounded-lg font-bold text-[10px] cursor-pointer transition-colors relative ${
                         tagFilter === 'all'
-                          ? 'bg-indigo-600 text-white shadow-xs'
-                          : 'bg-accent/10 border border-border/30 text-muted-foreground hover:text-indigo-400 hover:bg-accent/35 hover:border-border/60'
+                          ? 'text-white'
+                          : 'bg-accent/10 border border-border/40 text-muted-foreground hover:text-indigo-400 hover:bg-accent/25'
                       }`}
                     >
-                      All Labels
+                      {tagFilter === 'all' && (
+                        <motion.div
+                          layoutId="notesTagFilterIndicator"
+                          className="absolute inset-0 bg-indigo-600 rounded-lg -z-0 shadow-xs"
+                          transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
+                        />
+                      )}
+                      <span className="relative z-10">All Labels</span>
                     </button>
                     {allExistingTags.map((tag) => (
                       <button
                         key={tag}
                         type="button"
                         onClick={() => setTagFilter(tag)}
-                        className={`px-2.5 py-1 rounded-md font-bold text-[10px] cursor-pointer transition-all ${
+                        className={`px-2.5 py-1 rounded-lg font-bold text-[10px] cursor-pointer transition-colors relative ${
                           tagFilter === tag
-                            ? 'bg-indigo-600 text-white shadow-xs'
-                            : 'bg-accent/10 border border-border/30 text-muted-foreground hover:text-indigo-400 hover:bg-accent/35 hover:border-border/60'
+                            ? 'text-white'
+                            : 'bg-accent/10 border border-border/40 text-muted-foreground hover:text-indigo-400 hover:bg-accent/25'
                         }`}
                       >
-                        #{tag}
+                        {tagFilter === tag && (
+                          <motion.div
+                            layoutId="notesTagFilterIndicator"
+                            className="absolute inset-0 bg-indigo-600 rounded-lg -z-0 shadow-xs"
+                            transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
+                          />
+                        )}
+                        <span className="relative z-10">#{tag}</span>
                       </button>
                     ))}
                   </div>
@@ -519,7 +549,7 @@ const NotesAndErrors = memo(function NotesAndErrors({
 
           {/* List display */}
           {filteredErrors.length === 0 ? (
-            <div className="text-center py-10 bg-accent/5 border border-border border-dashed rounded-2xl">
+            <div className="text-center py-10 glass-panel border-dashed rounded-2xl">
               <AlertCircle className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
               <span className="block text-xs font-semibold text-muted-foreground">Error Journal Empty</span>
               <p className="text-[10px] text-muted-foreground/50 mt-1">No logged traps recorded representing this filter.</p>
@@ -529,7 +559,7 @@ const NotesAndErrors = memo(function NotesAndErrors({
               {filteredErrors.map((item) => (
                 <div
                   key={item.id}
-                  className="border border-border bg-card hover:border-rose-400/60 hover:-translate-y-1 hover:shadow-[0_16px_36px_-6px_rgba(244,63,94,0.4),0_0_28px_2px_rgba(244,63,94,0.3)] active:scale-[0.99] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] p-4 rounded-2xl space-y-3 relative group"
+                  className="liquid-sheen border border-border bg-accent/10 hover:border-rose-400/60 hover:-translate-y-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] active:scale-[0.99] transition-all duration-200 p-4 rounded-2xl space-y-3 relative group"
                 >
                   <button
                     onClick={() => onDeleteErrorItem(item.id)}
@@ -606,25 +636,34 @@ const NotesAndErrors = memo(function NotesAndErrors({
       {/* SPECIAL IMPORTANCE BOOK TAB */}
       {activeTab === 'special' && (
         <div className="space-y-6">
-          <div className="flex justify-between items-center bg-amber-500/5 border border-amber-500/10 rounded-2xl p-4">
+          <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 glass-panel liquid-sheen border-amber-500/20 rounded-2xl p-4">
             <div className="space-y-0.5">
               <span className="text-xs font-bold text-amber-500 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 animate-spin" /> Capture Core Formulas & Shortcuts
+                <Sparkles className="w-3.5 h-3.5" /> Capture Core Formulas & Shortcuts
               </span>
               <p className="text-[11px] text-muted-foreground">Store vital theorems, tricks, formulas, or tricky derivations of high priority.</p>
             </div>
 
-            <button
+            <motion.button
+              whileTap={{ scale: 0.96 }}
               onClick={() => setShowImpForm(!showImpForm)}
-              className="bg-amber-600/10 text-amber-500 hover:bg-amber-600 hover:text-white font-bold text-xs py-2 px-4 rounded-xl border border-amber-500/20 cursor-pointer transition-all flex items-center gap-1.5 shrink-0"
+              className="bg-amber-600/12 text-amber-500 hover:bg-amber-600 hover:text-white font-bold text-xs py-2 px-4 rounded-xl border border-amber-500/25 cursor-pointer transition-all flex items-center justify-center gap-1.5 shrink-0"
             >
-              <Plus className="w-4 h-4" /> {showImpForm ? 'Close Editor' : 'Record Concept'}
-            </button>
+              <Plus className={`w-4 h-4 transition-transform duration-200 ${showImpForm ? 'rotate-45' : ''}`} /> {showImpForm ? 'Close Editor' : 'Record Concept'}
+            </motion.button>
           </div>
 
           {/* Form to log concept */}
+          <AnimatePresence initial={false}>
           {showImpForm && (
-            <form onSubmit={handleCreateImportanceItem} className="bg-accent/10 border border-border/80 rounded-2xl p-5 space-y-4 animate-[fadeIn_0.2s_ease-out]">
+            <motion.form
+              initial={{ opacity: 0, y: -10, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.99 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              onSubmit={handleCreateImportanceItem}
+              className="glass-panel rounded-2xl p-5 space-y-4"
+            >
               <h4 className="text-sm font-bold text-foreground">Record Special Concept formula</h4>
               {formError && (
                 <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs font-semibold text-rose-400">
@@ -639,7 +678,7 @@ const NotesAndErrors = memo(function NotesAndErrors({
                     id="imp-subject-select"
                     value={impSubject}
                     onChange={(e) => setImpSubject(e.target.value as Subject)}
-                    className="w-full bg-card border border-border text-xs rounded-lg px-3 py-2 focus:border-amber-500/50"
+                    className="w-full text-xs rounded-lg px-3 py-2 outline-none"
                   >
                     <option value="physics">Physics</option>
                     <option value="chemistry">Chemistry</option>
@@ -656,7 +695,7 @@ const NotesAndErrors = memo(function NotesAndErrors({
                     placeholder="e.g. Conic Sections - Tangents"
                     value={impTopic}
                     onChange={(e) => setImpTopic(e.target.value)}
-                    className="w-full bg-card border border-border text-xs rounded-lg px-3 py-2 outline-none"
+                    className="w-full text-xs rounded-lg px-3 py-2 outline-none"
                   />
                 </div>
 
@@ -668,7 +707,7 @@ const NotesAndErrors = memo(function NotesAndErrors({
                     placeholder="e.g. T=S1 locus property parameters"
                     value={impTitle}
                     onChange={(e) => setImpTitle(e.target.value)}
-                    className="w-full bg-card border border-border text-xs rounded-lg px-3 py-2 outline-none"
+                    className="w-full text-xs rounded-lg px-3 py-2 outline-none"
                   />
                 </div>
               </div>
@@ -680,7 +719,7 @@ const NotesAndErrors = memo(function NotesAndErrors({
                   placeholder="e.g. Equation of tangent to parabola y^2=4ax is T=0 => yy1 = 2a(x+x1). Useful shortcut for normal derivations."
                   value={impContent}
                   onChange={(e) => setImpContent(e.target.value)}
-                  className="w-full bg-card border border-border text-xs rounded-lg px-3 py-2 h-24 outline-none"
+                  className="w-full text-xs rounded-lg px-3 py-2 h-24 outline-none"
                 />
               </div>
 
@@ -688,23 +727,24 @@ const NotesAndErrors = memo(function NotesAndErrors({
                 <button
                   type="button"
                   onClick={() => setShowImpForm(false)}
-                  className="border border-border text-muted-foreground hover:bg-card text-xs py-2 px-4 rounded-xl"
+                  className="border border-border text-muted-foreground hover:bg-accent/20 text-xs py-2 px-4 rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs py-2 px-5 rounded-xl"
+                  className="cta-radiant bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs py-2 px-5 rounded-xl cursor-pointer"
                 >
                   Record to Importance Book
                 </button>
               </div>
-            </form>
+            </motion.form>
           )}
+          </AnimatePresence>
 
           {/* List display */}
           {filteredImportance.length === 0 ? (
-            <div className="text-center py-10 bg-accent/5 border border-border border-dashed rounded-2xl">
+            <div className="text-center py-10 glass-panel border-dashed rounded-2xl">
               <Star className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
               <span className="block text-xs font-semibold text-muted-foreground">Importance Notes Empty</span>
               <p className="text-[10px] text-muted-foreground/50 mt-1">No recorded high importance concepts represent this subject.</p>
@@ -714,7 +754,7 @@ const NotesAndErrors = memo(function NotesAndErrors({
               {filteredImportance.map((item) => (
                 <div
                   key={item.id}
-                  className="border border-border bg-card hover:border-amber-400/60 hover:-translate-y-1 hover:shadow-[0_16px_36px_-6px_rgba(245,158,11,0.4),0_0_28px_2px_rgba(245,158,11,0.3)] active:scale-[0.99] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] p-4 rounded-2xl relative group flex flex-col justify-between"
+                  className="liquid-sheen border border-border bg-accent/10 hover:border-amber-400/60 hover:-translate-y-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] active:scale-[0.99] transition-all duration-200 p-4 rounded-2xl relative group flex flex-col justify-between"
                 >
                   <div>
                     <button

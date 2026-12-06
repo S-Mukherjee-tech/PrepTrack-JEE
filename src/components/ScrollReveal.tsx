@@ -20,7 +20,7 @@ export const ScrollReveal = memo(function ScrollReveal({
   className = '',
   delay = 0,
   direction = 'up',
-  distance = 8,
+  distance = 12,
   threshold = 0.01
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -48,7 +48,7 @@ export const ScrollReveal = memo(function ScrollReveal({
       },
       {
         threshold,
-        rootMargin: '120px 0px 80px 0px'
+        rootMargin: '140px 0px 80px 0px'
       }
     );
 
@@ -60,7 +60,7 @@ export const ScrollReveal = memo(function ScrollReveal({
     if (isVisible && !animationCompleted) {
       const timer = setTimeout(() => {
         setAnimationCompleted(true);
-      }, (delay + 0.25) * 1000);
+      }, (delay + 0.3) * 1000);
       return () => clearTimeout(timer);
     }
   }, [isVisible, animationCompleted, delay]);
@@ -73,13 +73,13 @@ export const ScrollReveal = memo(function ScrollReveal({
     if (isVisible) return 'none';
     switch (direction) {
       case 'up':
-        return `translate3d(0, ${distance}px, 0)`;
+        return `translate3d(0, ${distance}px, 0) scale(0.995)`;
       case 'down':
-        return `translate3d(0, -${distance}px, 0)`;
+        return `translate3d(0, -${distance}px, 0) scale(0.995)`;
       case 'left':
-        return `translate3d(${distance}px, 0, 0)`;
+        return `translate3d(${distance}px, 0, 0) scale(0.995)`;
       case 'right':
-        return `translate3d(-${distance}px, 0, 0)`;
+        return `translate3d(-${distance}px, 0, 0) scale(0.995)`;
       case 'none':
       default:
         return 'none';
@@ -94,9 +94,9 @@ export const ScrollReveal = memo(function ScrollReveal({
         opacity: isVisible ? 1 : 0,
         transform: getTransform(),
         transitionProperty: 'opacity, transform',
-        transitionDuration: '200ms',
-        transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
-        transitionDelay: `${Math.min(delay, 0.05)}s`,
+        transitionDuration: '260ms',
+        transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        transitionDelay: `${Math.min(delay, 0.06)}s`,
       }}
     >
       {children}

@@ -27,7 +27,7 @@ export const PageHeader = memo(function PageHeader({
           </span>
         </div>
 
-        <h2 className="text-2xl md:text-3xl font-extrabold font-display tracking-tight text-foreground">
+        <h2 className="text-2xl md:text-3xl font-extrabold font-display tracking-tight text-foreground text-balance">
           {title}
         </h2>
         {description && (
@@ -37,10 +37,13 @@ export const PageHeader = memo(function PageHeader({
         )}
       </div>
 
-      {/* Refined studio status badge */}
-      <div className="flex items-center gap-2 text-xs text-muted-foreground glass-panel px-3.5 py-1.5 rounded-full self-start md:self-center shadow-xs">
-        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span className="text-foreground/90 font-medium tracking-tight text-[11px]">{themeBrand}</span>
+      {/* Refined Liquid Glass theme indicator */}
+      <div className="flex items-center gap-2 text-xs text-muted-foreground liquid-glass px-3.5 py-1.5 rounded-full self-start md:self-center">
+        <span
+          className="w-2 h-2 rounded-full bg-primary"
+          style={{ boxShadow: '0 0 8px var(--glow-color)' }}
+        />
+        <span className="text-foreground/90 font-semibold tracking-tight text-[11px]">{themeBrand}</span>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 import { useState, useEffect, memo } from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { DailyQuestions } from '../types';
-import { Hash, Plus, Calendar, Save, Trash2, CheckCircle2, Atom, FlaskConical, Binary } from 'lucide-react';
+import { Calendar, Save, CheckCircle2, Atom, FlaskConical, Binary } from 'lucide-react';
 import { validateNumber, validateDate } from '../utils/validators';
 
 interface QuestionTrackerFormProps {
@@ -34,6 +34,7 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
   const [chemAdv, setChemAdv] = useState<number | ''>('');
 
   const [saveSuccessMessage, setSaveSuccessMessage] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   // Load existing questions when date changes
   useEffect(() => {
@@ -114,21 +115,25 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
   };
 
   const handleClear = () => {
-    if (confirm('Are you sure you want to clear inputs for this date?')) {
-      setMathNormal('');
-      setPhysicsNormal('');
-      setChemistryNormal('');
-      setMathMain('');
-      setMathAdv('');
-      setPhyMain('');
-      setPhyAdv('');
-      setChemMain('');
-      setChemAdv('');
+    if (!confirmClear) {
+      setConfirmClear(true);
+      setTimeout(() => setConfirmClear(false), 3200);
+      return;
     }
+    setMathNormal('');
+    setPhysicsNormal('');
+    setChemistryNormal('');
+    setMathMain('');
+    setMathAdv('');
+    setPhyMain('');
+    setPhyAdv('');
+    setChemMain('');
+    setChemAdv('');
+    setConfirmClear(false);
   };
 
   return (
-    <div className="bg-card border border-border rounded-3xl p-6 lg:p-8 shadow-sm space-y-6 hover:border-accent/30 active-scale-99 transition-all duration-300">
+    <div className="bg-card static-card-shell border border-border rounded-3xl p-6 lg:p-8 shadow-sm space-y-6">
       
       {/* Date Header Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-border/60 pb-5 gap-4">
@@ -140,9 +145,9 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
           <p className="text-xs text-muted-foreground">Log standard problems and PYQs solved per subject to measure daily output.</p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Quick Date Shortcuts */}
-          <div className="flex items-center gap-1 bg-accent/10 border border-border/60 p-1 rounded-xl text-xs relative">
+          <div className="flex items-center gap-1 glass-panel p-1 rounded-xl text-xs relative">
             {(() => {
               const todayStr = getTodayStr();
               const y = new Date();
@@ -164,7 +169,7 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
                     {selectedDate === todayStr && (
                       <motion.div
                         layoutId="questionDateShortcutPill"
-                        className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-xs"
+                        className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
                         transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
                       />
                     )}
@@ -184,7 +189,7 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
                     {selectedDate === yesterdayStr && (
                       <motion.div
                         layoutId="questionDateShortcutPill"
-                        className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-xs"
+                        className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
                         transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
                       />
                     )}
@@ -195,7 +200,7 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
             })()}
           </div>
 
-          <div className="flex items-center gap-2 bg-accent/15 border border-border/70 px-3 py-1.5 rounded-xl shadow-xs">
+          <div className="flex items-center gap-2 glass-panel px-3 py-1.5 rounded-xl">
             <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
             <input
               type="date"
@@ -211,10 +216,10 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         
         {/* PHYSICS SECTION */}
-        <div className="bg-accent/10 border border-border/70 hover:border-indigo-400 hover:shadow-[0_16px_36px_-6px_rgba(99,102,241,0.42),0_0_28px_2px_rgba(99,102,241,0.35)] hover:-translate-y-1 rounded-2xl p-5 space-y-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
+        <div className="glass-panel liquid-sheen interactive-card rounded-2xl p-5 space-y-4">
           <div className="flex justify-between items-center border-b border-border/60 pb-3">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+              <div className="p-1.5 rounded-lg bg-indigo-500/12 text-indigo-400 border border-indigo-500/25">
                 <Atom className="w-4 h-4" />
               </div>
               <div>
@@ -222,7 +227,7 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
                 <span className="text-[10px] text-muted-foreground font-medium">Mechanics & Electrodynamics</span>
               </div>
             </div>
-            <span className="text-xs font-numeric font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2.5 py-1 rounded-full tabular-nums">
+            <span className="text-xs font-numeric font-bold bg-indigo-500/12 text-indigo-400 border border-indigo-500/25 px-2.5 py-1 rounded-full tabular-nums">
               {physicsTotal} Qs
             </span>
           </div>
@@ -237,7 +242,7 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
                 value={physicsNormal}
                 onFocus={(e) => e.target.select()}
                 onChange={(e) => handleIntChange(e.target.value, setPhysicsNormal)}
-                className="w-full bg-card border border-border/80 text-xs rounded-xl px-3 py-2.5 outline-none focus:border-indigo-500/60 font-numeric font-semibold text-foreground transition-all tabular-nums"
+                className="w-full text-xs rounded-xl px-3 py-2.5 outline-none font-numeric font-semibold text-foreground transition-all tabular-nums"
               />
             </div>
 
@@ -251,7 +256,7 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
                   value={phyMain}
                   onFocus={(e) => e.target.select()}
                   onChange={(e) => handleIntChange(e.target.value, setPhyMain)}
-                  className="w-full bg-card border border-border/80 text-xs rounded-xl px-3 py-2 outline-none focus:border-indigo-500/60 font-numeric font-semibold text-foreground transition-all tabular-nums"
+                  className="w-full text-xs rounded-xl px-3 py-2 outline-none font-numeric font-semibold text-foreground transition-all tabular-nums"
                 />
               </div>
               <div>
@@ -263,7 +268,7 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
                   value={phyAdv}
                   onFocus={(e) => e.target.select()}
                   onChange={(e) => handleIntChange(e.target.value, setPhyAdv)}
-                  className="w-full bg-card border border-border/80 text-xs rounded-xl px-3 py-2 outline-none focus:border-indigo-500/60 font-numeric font-semibold text-foreground transition-all tabular-nums"
+                  className="w-full text-xs rounded-xl px-3 py-2 outline-none font-numeric font-semibold text-foreground transition-all tabular-nums"
                 />
               </div>
             </div>
@@ -271,10 +276,10 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
         </div>
 
         {/* CHEMISTRY SECTION */}
-        <div className="bg-accent/10 border border-border/70 hover:border-emerald-400 hover:shadow-[0_16px_36px_-6px_rgba(16,185,129,0.42),0_0_28px_2px_rgba(16,185,129,0.35)] hover:-translate-y-1 rounded-2xl p-5 space-y-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
+        <div className="glass-panel liquid-sheen interactive-card rounded-2xl p-5 space-y-4">
           <div className="flex justify-between items-center border-b border-border/60 pb-3">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <div className="p-1.5 rounded-lg bg-emerald-500/12 text-emerald-400 border border-emerald-500/25">
                 <FlaskConical className="w-4 h-4" />
               </div>
               <div>
@@ -282,7 +287,7 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
                 <span className="text-[10px] text-muted-foreground font-medium">Organic, Inorganic & Physical</span>
               </div>
             </div>
-            <span className="text-xs font-numeric font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded-full tabular-nums">
+            <span className="text-xs font-numeric font-bold bg-emerald-500/12 text-emerald-400 border border-emerald-500/25 px-2.5 py-1 rounded-full tabular-nums">
               {chemistryTotal} Qs
             </span>
           </div>
@@ -297,7 +302,7 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
                 value={chemistryNormal}
                 onFocus={(e) => e.target.select()}
                 onChange={(e) => handleIntChange(e.target.value, setChemistryNormal)}
-                className="w-full bg-card border border-border/80 text-xs rounded-xl px-3 py-2.5 outline-none focus:border-emerald-500/60 font-numeric font-semibold text-foreground transition-all tabular-nums"
+                className="w-full text-xs rounded-xl px-3 py-2.5 outline-none font-numeric font-semibold text-foreground transition-all tabular-nums"
               />
             </div>
 
@@ -311,7 +316,7 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
                   value={chemMain}
                   onFocus={(e) => e.target.select()}
                   onChange={(e) => handleIntChange(e.target.value, setChemMain)}
-                  className="w-full bg-card border border-border/80 text-xs rounded-xl px-3 py-2 outline-none focus:border-emerald-500/60 font-numeric font-semibold text-foreground transition-all tabular-nums"
+                  className="w-full text-xs rounded-xl px-3 py-2 outline-none font-numeric font-semibold text-foreground transition-all tabular-nums"
                 />
               </div>
               <div>
@@ -323,7 +328,7 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
                   value={chemAdv}
                   onFocus={(e) => e.target.select()}
                   onChange={(e) => handleIntChange(e.target.value, setChemAdv)}
-                  className="w-full bg-card border border-border/80 text-xs rounded-xl px-3 py-2 outline-none focus:border-emerald-500/60 font-numeric font-semibold text-foreground transition-all tabular-nums"
+                  className="w-full text-xs rounded-xl px-3 py-2 outline-none font-numeric font-semibold text-foreground transition-all tabular-nums"
                 />
               </div>
             </div>
@@ -331,10 +336,10 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
         </div>
 
         {/* MATHS SECTION */}
-        <div className="bg-accent/10 border border-border/70 hover:border-violet-400 hover:shadow-[0_16px_36px_-6px_rgba(139,92,246,0.42),0_0_28px_2px_rgba(139,92,246,0.35)] hover:-translate-y-1 rounded-2xl p-5 space-y-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
+        <div className="glass-panel liquid-sheen interactive-card rounded-2xl p-5 space-y-4">
           <div className="flex justify-between items-center border-b border-border/60 pb-3">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-violet-500/10 text-violet-400 border border-violet-500/20">
+              <div className="p-1.5 rounded-lg bg-violet-500/12 text-violet-400 border border-violet-500/25">
                 <Binary className="w-4 h-4" />
               </div>
               <div>
@@ -342,7 +347,7 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
                 <span className="text-[10px] text-muted-foreground font-medium">Calculus, Algebra & Vectors</span>
               </div>
             </div>
-            <span className="text-xs font-numeric font-bold bg-violet-500/10 text-violet-400 border border-violet-500/20 px-2.5 py-1 rounded-full tabular-nums">
+            <span className="text-xs font-numeric font-bold bg-violet-500/12 text-violet-400 border border-violet-500/25 px-2.5 py-1 rounded-full tabular-nums">
               {mathTotal} Qs
             </span>
           </div>
@@ -357,7 +362,7 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
                 value={mathNormal}
                 onFocus={(e) => e.target.select()}
                 onChange={(e) => handleIntChange(e.target.value, setMathNormal)}
-                className="w-full bg-card border border-border/80 text-xs rounded-xl px-3 py-2.5 outline-none focus:border-violet-500/60 font-numeric font-semibold text-foreground transition-all tabular-nums"
+                className="w-full text-xs rounded-xl px-3 py-2.5 outline-none font-numeric font-semibold text-foreground transition-all tabular-nums"
               />
             </div>
 
@@ -371,7 +376,7 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
                   value={mathMain}
                   onFocus={(e) => e.target.select()}
                   onChange={(e) => handleIntChange(e.target.value, setMathMain)}
-                  className="w-full bg-card border border-border/80 text-xs rounded-xl px-3 py-2 outline-none focus:border-violet-500/60 font-numeric font-semibold text-foreground transition-all tabular-nums"
+                  className="w-full text-xs rounded-xl px-3 py-2 outline-none font-numeric font-semibold text-foreground transition-all tabular-nums"
                 />
               </div>
               <div>
@@ -383,7 +388,7 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
                   value={mathAdv}
                   onFocus={(e) => e.target.select()}
                   onChange={(e) => handleIntChange(e.target.value, setMathAdv)}
-                  className="w-full bg-card border border-border/80 text-xs rounded-xl px-3 py-2 outline-none focus:border-violet-500/60 font-numeric font-semibold text-foreground transition-all tabular-nums"
+                  className="w-full text-xs rounded-xl px-3 py-2 outline-none font-numeric font-semibold text-foreground transition-all tabular-nums"
                 />
               </div>
             </div>
@@ -393,7 +398,7 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
       </div>
 
       {/* Stats Summary Panel */}
-      <div className="bg-accent/15 border border-border/70 rounded-2xl p-4 sm:p-6 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+      <div className="glass-panel liquid-sheen rounded-2xl p-4 sm:p-6 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <div className="text-center sm:text-left pb-2 sm:pb-0">
           <span className="block text-[10px] uppercase font-bold text-muted-foreground tracking-wider mb-1">Standard Practice</span>
           <span className="text-xl sm:text-2xl font-bold font-numeric text-indigo-400 tabular-nums">{totalNormal}</span>
@@ -419,14 +424,31 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
 
       {/* Button Drawer */}
       <div className="flex flex-col sm:flex-row gap-3 items-center justify-between pt-1">
-        <div className="text-xs text-muted-foreground">
-          {saveSuccessMessage ? (
-            <span className="text-emerald-400 flex items-center gap-1.5 font-medium bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-lg">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Changes saved to local storage
-            </span>
-          ) : (
-            <span className="text-muted-foreground/80 font-medium text-[11px]">Auto-buffered with IndexedDB persistence</span>
-          )}
+        <div className="text-xs text-muted-foreground min-h-[32px] flex items-center">
+          <AnimatePresence mode="wait">
+            {saveSuccessMessage ? (
+              <motion.span
+                key="saved"
+                initial={{ opacity: 0, y: 4, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -4, scale: 0.96 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="text-emerald-400 flex items-center gap-1.5 font-semibold bg-emerald-500/12 border border-emerald-500/30 px-3 py-1.5 rounded-xl"
+              >
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Changes saved to local storage
+              </motion.span>
+            ) : (
+              <motion.span
+                key="hint"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="text-muted-foreground/80 font-medium text-[11px]"
+              >
+                Auto-buffered with IndexedDB persistence
+              </motion.span>
+            )}
+          </AnimatePresence>
         </div>
 
         <div className="flex gap-2.5 w-full sm:w-auto">
@@ -434,16 +456,20 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
             whileTap={{ scale: 0.94 }}
             transition={{ type: 'spring', stiffness: 500, damping: 28 }}
             onClick={handleClear}
-            className="flex-1 sm:flex-none border border-border bg-accent/15 hover:bg-accent/35 text-muted-foreground hover:text-foreground font-semibold text-xs py-2.5 px-4 rounded-xl transition-colors cursor-pointer select-none"
+            className={`flex-1 sm:flex-none font-semibold text-xs py-2.5 px-4 rounded-xl border transition-colors cursor-pointer select-none ${
+              confirmClear
+                ? 'bg-rose-500/15 border-rose-500/40 text-rose-400 font-bold'
+                : 'border-border bg-accent/15 hover:bg-accent/35 text-muted-foreground hover:text-foreground'
+            }`}
           >
-            Clear Inputs
+            {confirmClear ? 'Confirm Clear?' : 'Clear Inputs'}
           </motion.button>
           
           <motion.button
             whileTap={{ scale: 0.94 }}
             transition={{ type: 'spring', stiffness: 500, damping: 28 }}
             onClick={handleSave}
-            className="flex-1 sm:flex-none bg-primary text-primary-foreground font-bold text-xs py-2.5 px-6 rounded-xl flex items-center justify-center gap-2 shadow-sm shadow-primary/20 hover:opacity-90 cursor-pointer select-none"
+            className="flex-1 sm:flex-none cta-radiant bg-primary text-primary-foreground font-bold text-xs py-2.5 px-6 rounded-xl flex items-center justify-center gap-2 cursor-pointer select-none"
           >
             <Save className="w-4 h-4" /> Save Today's Logs
           </motion.button>

@@ -3,19 +3,11 @@ import { motion } from 'motion/react';
 import { StudySession, DailyQuestions, ErrorBookItem } from '../types';
 import ScrollReveal from './ScrollReveal';
 import { 
-  BarChart, 
   Clock, 
   Hash, 
-  BookOpen, 
   Target, 
   Sparkles, 
-  Award, 
-  AlertTriangle, 
-  Calculator, 
-  Timer, 
-  FileText, 
-  CheckCircle2, 
-  TrendingUp 
+  Award 
 } from 'lucide-react';
 
 interface AnalyticsChartsProps {
@@ -352,11 +344,11 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
     <div className="space-y-8 animate-fade-in">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
       {/* STUDY HOURS CARD */}
-      <div className="bg-card border border-border rounded-2xl p-6 shadow-sm hover:border-accent/40 active-scale-99 transition-all duration-300">
+      <div className="bg-card interactive-card liquid-sheen border border-border rounded-2xl p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-indigo-500/15 text-indigo-500 rounded-lg shrink-0">
-              <Clock className="w-5 h-5 animate-pulse" />
+            <div className="p-2.5 glass-panel bg-indigo-500/15 text-indigo-400 rounded-xl shrink-0">
+              <Clock className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-lg font-bold font-sans tracking-tight">Study Time Logs</h3>
@@ -364,7 +356,7 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
             </div>
           </div>
 
-          <div className="flex bg-accent/20 border border-border p-1 rounded-lg text-xs gap-1 relative self-start sm:self-auto">
+          <div className="flex glass-panel p-1 rounded-xl text-xs gap-1 relative self-start sm:self-auto">
             {(['day', 'week', 'month'] as PeriodType[]).map((p) => {
               const isSelected = sessionPeriod === p;
               return (
@@ -372,7 +364,7 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
                   key={p}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setSessionPeriod(p)}
-                  className={`px-3 py-1.5 rounded-md font-medium capitalize cursor-pointer relative select-none transition-colors duration-150 ${
+                  className={`px-3 py-1.5 rounded-lg font-medium capitalize cursor-pointer relative select-none transition-colors duration-150 ${
                     isSelected
                       ? 'text-primary-foreground font-bold shadow-xs'
                       : 'text-muted-foreground hover:text-foreground'
@@ -381,7 +373,7 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
                   {isSelected && (
                     <motion.div
                       layoutId="studyPeriodPill"
-                      className="absolute inset-0 bg-primary rounded-md -z-0 shadow-xs"
+                      className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
                       transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
                     />
                   )}
@@ -392,14 +384,14 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
           </div>
         </div>
 
-        {/* Custom SVG Bar Chart */}
-        <div className="h-48 flex items-end gap-3 px-2 pt-6 relative border-b border-l border-border mt-2">
+        {/* Custom Bar Chart */}
+        <div className="h-48 flex items-end gap-3 px-2 pt-6 relative border-b border-l border-border/70 mt-2">
           {/* Y-Axis Indicator Lines */}
           <div className="absolute left-1 top-2 right-0 border-t border-border/40 pointer-events-none flex justify-end">
-            <span className="text-[10px] font-mono text-muted-foreground opacity-60 bg-card px-1 -translate-y-2">{(maxStudyValue).toFixed(1)} hr</span>
+            <span className="text-[10px] font-mono text-muted-foreground/80 px-1.5 -translate-y-2.5">{(maxStudyValue).toFixed(1)} hr</span>
           </div>
           <div className="absolute left-1 top-24 right-0 border-t border-border/40 pointer-events-none flex justify-end">
-            <span className="text-[10px] font-mono text-muted-foreground opacity-60 bg-card px-1 -translate-y-2">{(maxStudyValue / 2).toFixed(1)} hr</span>
+            <span className="text-[10px] font-mono text-muted-foreground/80 px-1.5 -translate-y-2.5">{(maxStudyValue / 2).toFixed(1)} hr</span>
           </div>
 
           {studyChartData.map((d, index) => {
@@ -407,7 +399,7 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
             return (
               <div key={index} className="flex-1 flex flex-col items-center h-full group relative">
                 {/* Tooltip */}
-                <div className="dark-tooltip absolute bottom-full mb-2 bg-slate-900/95 backdrop-blur-md border border-slate-800 text-slate-100 text-[10px] px-3 py-1.5 rounded-xl shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none flex flex-col items-center z-20 whitespace-nowrap">
+                <div className="dark-tooltip absolute bottom-full mb-2 bg-slate-950/92 backdrop-blur-xl border border-white/15 text-slate-100 text-[10px] px-3 py-1.5 rounded-xl shadow-[0_12px_28px_-6px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.2)] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none flex flex-col items-center z-20 whitespace-nowrap">
                   <span className="font-bold font-mono text-white">{d.value.toFixed(2)} hr</span>
                   <span className="text-slate-400 font-mono text-[9px]">{(d.value * 60).toFixed(0)} min</span>
                 </div>
@@ -417,11 +409,11 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
                   <motion.div
                     initial={{ height: 0 }}
                     animate={{ height: `${pct}%` }}
-                    transition={{ type: 'spring', stiffness: 280, damping: 24, mass: 0.6 }}
-                    className="w-full bg-gradient-to-t from-indigo-600 to-violet-500 rounded-t-lg flex items-center justify-center group-hover:brightness-110 origin-bottom shadow-md relative"
+                    transition={{ type: 'spring', stiffness: 300, damping: 25, mass: 0.6 }}
+                    className="w-full bg-gradient-to-t from-indigo-600 to-violet-500 rounded-t-lg flex items-center justify-center group-hover:brightness-110 origin-bottom shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_14px_-2px_rgba(99,102,241,0.35)] relative"
                   >
                     {d.value > 0.3 && (
-                      <span className="text-[9px] font-mono font-bold text-white mb-1 select-none pointer-events-none opacity-80 group-hover:opacity-100 transition-opacity">
+                      <span className="text-[9px] font-mono font-bold text-white mb-1 select-none pointer-events-none opacity-85 group-hover:opacity-100 transition-opacity">
                         {d.value.toFixed(1)}h
                       </span>
                     )}
@@ -436,18 +428,18 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
             );
           })}
         </div>
-        <div className="mt-8 text-xs text-muted-foreground flex gap-1 items-center justify-between italic bg-accent/15 py-2 px-3 rounded-xl border border-border/40">
+        <div className="mt-8 text-xs text-muted-foreground flex gap-1 items-center justify-between italic bg-accent/15 py-2 px-3 rounded-xl border border-border/50">
           <span>Y-Axis represents study duration in hours</span>
           <span className="font-semibold text-foreground">Interactive Toggles Available</span>
         </div>
       </div>
 
       {/* QUESTIONS SOLVED CARD */}
-      <div className="bg-card border border-border rounded-2xl p-6 shadow-sm hover:border-accent/40 active-scale-99 transition-all duration-300">
+      <div className="bg-card interactive-card liquid-sheen border border-border rounded-2xl p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-emerald-500/15 text-emerald-500 rounded-lg shrink-0">
-              <Hash className="w-5 h-5 text-emerald-500 animate-bounce" />
+            <div className="p-2.5 glass-panel bg-emerald-500/15 text-emerald-400 rounded-xl shrink-0">
+              <Hash className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-lg font-bold font-sans tracking-tight">Solved Questions</h3>
@@ -455,7 +447,7 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
             </div>
           </div>
 
-          <div className="flex bg-accent/20 border border-border p-1 rounded-lg text-xs gap-1 relative self-start sm:self-auto">
+          <div className="flex glass-panel p-1 rounded-xl text-xs gap-1 relative self-start sm:self-auto">
             {(['day', 'week', 'month'] as PeriodType[]).map((p) => {
               const isSelected = questionsPeriod === p;
               return (
@@ -463,7 +455,7 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
                   key={p}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setQuestionsPeriod(p)}
-                  className={`px-3 py-1.5 rounded-md font-medium capitalize cursor-pointer relative select-none transition-colors duration-150 ${
+                  className={`px-3 py-1.5 rounded-lg font-medium capitalize cursor-pointer relative select-none transition-colors duration-150 ${
                     isSelected
                       ? 'text-primary-foreground font-bold shadow-xs'
                       : 'text-muted-foreground hover:text-foreground'
@@ -472,7 +464,7 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
                   {isSelected && (
                     <motion.div
                       layoutId="questionsPeriodPill"
-                      className="absolute inset-0 bg-primary rounded-md -z-0 shadow-xs"
+                      className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
                       transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
                     />
                   )}
@@ -483,14 +475,14 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
           </div>
         </div>
 
-        {/* Custom SVG Bar Chart for Questions Solved */}
-        <div className="h-48 flex items-end gap-3 px-2 pt-6 relative border-b border-l border-border mt-2">
+        {/* Custom Bar Chart for Questions Solved */}
+        <div className="h-48 flex items-end gap-3 px-2 pt-6 relative border-b border-l border-border/70 mt-2">
           {/* Y-Axis Indicator Lines */}
           <div className="absolute left-1 top-2 right-0 border-t border-border/40 pointer-events-none flex justify-end">
-            <span className="text-[10px] font-mono text-muted-foreground opacity-60 bg-card px-1 -translate-y-2">{maxQuestionsValue} Qs</span>
+            <span className="text-[10px] font-mono text-muted-foreground/80 px-1.5 -translate-y-2.5">{maxQuestionsValue} Qs</span>
           </div>
           <div className="absolute left-1 top-24 right-0 border-t border-border/40 pointer-events-none flex justify-end">
-            <span className="text-[10px] font-mono text-muted-foreground opacity-60 bg-card px-1 -translate-y-2">{Math.floor(maxQuestionsValue / 2)} Qs</span>
+            <span className="text-[10px] font-mono text-muted-foreground/80 px-1.5 -translate-y-2.5">{Math.floor(maxQuestionsValue / 2)} Qs</span>
           </div>
 
           {questionsChartData.map((d, index) => {
@@ -505,7 +497,7 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
             return (
               <div key={index} className="flex-1 flex flex-col items-center h-full group relative">
                 {/* Tooltip */}
-                <div className="dark-tooltip absolute bottom-full mb-2 bg-slate-900/95 backdrop-blur-md border border-slate-800 text-slate-100 text-[10px] px-3 py-2 rounded-xl shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none flex flex-col items-start gap-1 z-20 whitespace-nowrap">
+                <div className="dark-tooltip absolute bottom-full mb-2 bg-slate-950/92 backdrop-blur-xl border border-white/15 text-slate-100 text-[10px] px-3 py-2 rounded-xl shadow-[0_12px_28px_-6px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.2)] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none flex flex-col items-start gap-1 z-20 whitespace-nowrap">
                   <span className="font-bold border-b border-slate-700/60 pb-1 mb-0.5 w-full font-mono text-white">Total: {total} Qs</span>
                   <span className="text-emerald-400 flex items-center gap-1.5 font-medium">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block shrink-0 shadow-xs shadow-emerald-500/50"></span>
@@ -523,8 +515,8 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
                     <motion.div
                       initial={{ height: 0 }}
                       animate={{ height: `${totalPct}%` }}
-                      transition={{ type: 'spring', stiffness: 80, damping: 15 }}
-                      className="w-full rounded-t-lg flex flex-col origin-bottom shadow-md overflow-hidden h-full"
+                      transition={{ type: 'spring', stiffness: 300, damping: 25, mass: 0.6 }}
+                      className="w-full rounded-t-lg flex flex-col origin-bottom shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] overflow-hidden h-full"
                     >
                       {/* Normal Questions (Top of stack) */}
                       <div
@@ -566,15 +558,18 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
     </div>
 
     {/* NEW SECTION: MISTAKE DISTRIBUTION & WEAKNESS RADAR */}
-    <ScrollReveal delay={0.06}>
-      <div className="bg-card border border-border rounded-3xl p-6 lg:p-8 shadow-sm space-y-6 hover:border-accent/40 active-scale-99 transition-all duration-300">
+    <ScrollReveal delay={0.05}>
+      <div className="bg-card interactive-card liquid-sheen border border-border rounded-3xl p-6 lg:p-8 shadow-sm space-y-6">
         <div className="border-b border-border/60 pb-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <h3 className="text-lg font-bold font-sans tracking-tight flex items-center gap-2">
-                <Target className="w-5 h-5 text-rose-500 animate-pulse" /> Mistake Distribution & Weakness Radar
+                <span className="p-2 glass-panel bg-rose-500/12 text-rose-400 rounded-xl shrink-0">
+                  <Target className="w-4 h-4" />
+                </span>
+                Mistake Distribution & Weakness Radar
               </h3>
-              <span className="text-[10px] font-bold bg-rose-500/10 text-rose-500 px-2 py-0.5 rounded-full uppercase">
+              <span className="text-[10px] font-bold bg-rose-500/12 text-rose-500 border border-rose-500/25 px-2.5 py-0.5 rounded-full uppercase">
                 Mistake Diagnosis
               </span>
             </div>
@@ -582,7 +577,7 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
               Analyzed {errorItems.length} records
             </span>
           </div>
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="text-xs text-muted-foreground mt-1.5">
             Analysis of tagged mistakes inside the Error Book to identify trap types and cognitive gaps.
           </p>
         </div>
@@ -595,31 +590,31 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Log and tag your specific errors (e.g. <strong>Silly Mistakes</strong>, <strong>Conceptual Gaps</strong>, <strong>Calculation slips</strong>) in your <strong>Error Book</strong> to bring this radar to life.
               </p>
-              <div className="p-3.5 bg-accent/10 border border-border/60 rounded-xl space-y-1.5 text-xs text-muted-foreground">
+              <div className="p-3.5 glass-panel rounded-xl space-y-1.5 text-xs text-muted-foreground">
                 <span className="font-bold text-foreground flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-spin" /> Why tag mistakes?
+                  <Sparkles className="w-3.5 h-3.5 text-amber-500" /> Why tag mistakes?
                 </span>
                 <span>JEE is won by correcting errors. Reviewing your specific cognitive error profiles dynamically prevents making the same mistake twice on exam day.</span>
               </div>
             </div>
 
-            <div className="border border-border/80 bg-accent/5 rounded-2xl p-6 space-y-4 relative overflow-hidden flex flex-col justify-center min-h-[160px]">
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.02] pointer-events-none">
+            <div className="glass-panel rounded-2xl p-6 space-y-4 relative overflow-hidden flex flex-col justify-center min-h-[160px]">
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.03] pointer-events-none">
                 <Target className="w-48 h-48" />
               </div>
-              <div className="space-y-2 opacity-50">
+              <div className="space-y-2 opacity-60">
                 <div className="flex justify-between text-[11px] font-semibold text-muted-foreground">
                   <span>#Silly Mistake</span>
                   <span>0%</span>
                 </div>
                 <div className="h-2 bg-border/40 rounded-full w-full" />
               </div>
-              <div className="space-y-2 opacity-30">
+              <div className="space-y-2 opacity-40">
                 <div className="flex justify-between text-[11px] font-semibold text-muted-foreground">
                   <span>#Conceptual</span>
                   <span>0%</span>
                 </div>
-                <div className="h-2 bg-border/40 rounded-full w-full animate-pulse" />
+                <div className="h-2 bg-border/40 rounded-full w-full" />
               </div>
               <div className="space-y-2 opacity-25">
                 <div className="flex justify-between text-[11px] font-semibold text-muted-foreground">
@@ -652,11 +647,11 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
                           <span className="font-bold">{Math.round(m.pct)}%</span>
                         </div>
                       </div>
-                      <div className="h-2 bg-accent/10 rounded-full overflow-hidden">
+                      <div className="h-2 bg-accent/15 rounded-full overflow-hidden">
                         <motion.div
                           initial={{ width: 0 }}
                           animate={{ width: `${m.pct}%` }}
-                          transition={{ duration: 0.5, ease: 'easeOut' }}
+                          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                           className={`h-full bg-gradient-to-r ${colorGradient} rounded-full`}
                         />
                       </div>
@@ -667,15 +662,15 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
             </div>
 
             {/* Right Column: Actionable advice & recommendations card */}
-            <div className="bg-accent/15 border border-border p-5 rounded-2xl flex flex-col justify-between space-y-4">
+            <div className="glass-panel liquid-sheen p-5 rounded-2xl flex flex-col justify-between space-y-4">
               <div className="space-y-3">
                 <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest block">
                   Diagnosis & Cognitive Advice
                 </span>
                 
                 <div className="flex items-start gap-3">
-                  <div className="p-2 bg-rose-500/10 text-rose-500 rounded-xl mt-0.5 shrink-0">
-                    <Award className="w-5 h-5 animate-pulse text-rose-500" />
+                  <div className="p-2 bg-rose-500/12 border border-rose-500/20 text-rose-500 rounded-xl mt-0.5 shrink-0">
+                    <Award className="w-5 h-5 text-rose-500" />
                   </div>
                   <div className="space-y-1">
                     <h4 className="text-xs font-bold text-foreground font-sans leading-tight">

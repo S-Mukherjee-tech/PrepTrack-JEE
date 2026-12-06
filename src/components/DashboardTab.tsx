@@ -121,22 +121,27 @@ const BannerClock = memo(function BannerClock({ clockFormat = '12', timezone, is
 });
 
 const dashboardContainerVariants = {
-  hidden: { opacity: 1 },
+  hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-  }
+    transition: {
+      staggerChildren: 0.045,
+      delayChildren: 0.02,
+    },
+  },
 } as const;
 
 const dashboardItemVariants = {
-  hidden: { opacity: 0, y: 4 },
+  hidden: { opacity: 0, y: 10, scale: 0.994 },
   visible: {
     opacity: 1,
     y: 0,
+    scale: 1,
     transition: {
-      duration: 0.14,
-      ease: [0.16, 1, 0.3, 1] as const
-    }
-  }
+      duration: 0.24,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+  },
 } as const;
 
 const DashboardTab = memo(function DashboardTab({
@@ -369,24 +374,40 @@ const DashboardTab = memo(function DashboardTab({
       animate="visible"
       className="space-y-12 md:space-y-14"
     >
-      {/* Dynamic header welcome banner */}
-      <motion.div 
+      {/* Liquid Glass Command Center Hero */}
+      <motion.div
         variants={dashboardItemVariants}
         className={`p-6 sm:p-8 rounded-3xl bg-gradient-to-br ${themeStyles.bannerGradient} ${
           isLight
-            ? 'text-slate-900 shadow-[0_18px_42px_-12px_rgba(79,70,229,0.16)]'
-            : 'text-white shadow-2xl border border-white/15'
-        } relative overflow-hidden`}
+            ? 'text-slate-900'
+            : 'text-white'
+        } relative overflow-hidden backdrop-blur-2xl saturate-[175%]`}
+        style={{
+          boxShadow: isLight
+            ? '0 22px 48px -14px rgba(79, 70, 229, 0.18), inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(148, 163, 184, 0.35)'
+            : '0 24px 52px -12px rgba(0, 0, 0, 0.62), 0 0 36px -8px rgba(var(--glow-rgb, 129, 140, 248), 0.26), inset 0 1.5px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(255, 255, 255, 0.08)',
+        }}
       >
+        {/* Optical Diagonal Fresnel Specular Caustic */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: isLight
+              ? 'linear-gradient(125deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.12) 38%, transparent 65%)'
+              : 'linear-gradient(125deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.03) 34%, transparent 60%)',
+          }}
+        />
+
         {/* Subtle architectural dot matrix backdrop */}
         <div
           className={`absolute inset-0 pointer-events-none [background-size:16px_16px] ${
             isLight
-              ? 'bg-[radial-gradient(rgba(79,70,229,0.09)_1px,transparent_1px)]'
+              ? 'bg-[radial-gradient(rgba(79,70,229,0.08)_1px,transparent_1px)]'
               : 'bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)]'
           }`}
         />
-        
+
         {/* Watermark branding logo */}
         <div className={`absolute right-0 bottom-0 translate-x-10 translate-y-10 select-none pointer-events-none ${isLight ? 'opacity-[0.06]' : 'opacity-8'}`}>
           <BrandingLogo size={260} />
@@ -396,32 +417,30 @@ const DashboardTab = memo(function DashboardTab({
           <div className="space-y-4 flex-1">
             <div className="space-y-2">
               <div
-                className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border ${
-                  isLight
-                    ? 'bg-indigo-100/90 border-indigo-200/90'
-                    : 'bg-white/[0.08] border-white/[0.12]'
+                className={`inline-flex items-center gap-2 px-3 py-1 rounded-full liquid-glass ${
+                  isLight ? 'border-indigo-200/90' : 'border-white/[0.15]'
                 }`}
               >
-                <span className={`w-2 h-2 rounded-full ${isLight ? 'bg-emerald-600' : 'bg-emerald-400'}`}></span>
-                <span className={`text-[10px] uppercase font-mono font-bold tracking-wider ${isLight ? 'text-indigo-800' : 'text-slate-200'}`}>
+                <span className={`w-2 h-2 rounded-full ${isLight ? 'bg-emerald-600' : 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]'}`}></span>
+                <span className={`text-[10px] uppercase font-mono font-bold tracking-wider ${isLight ? 'text-indigo-800' : 'text-slate-100'}`}>
                   JEE Command Center
                 </span>
               </div>
-              <h2 className={`text-2xl sm:text-3xl font-display font-black leading-tight tracking-tight ${isLight ? 'text-slate-900' : 'text-white'}`}>
+              <h2 className={`text-2xl sm:text-3xl font-display font-black leading-tight tracking-tight text-balance ${isLight ? 'text-slate-900' : 'text-white'}`}>
                 Focus. Consistency. Rank.
               </h2>
               <p className={`text-xs sm:text-sm max-w-xl font-normal leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
-                Systematic daily tracking for JEE Main & Advanced: track deep study intervals, practice questions, and verify chapter mastery.
+                Systematic daily tracking for JEE Main &amp; Advanced: track deep study intervals, practice questions, and verify chapter mastery.
               </p>
             </div>
 
-            {/* Focused Daily Metrics */}
+            {/* Focused Daily Liquid Glass Metrics */}
             <div className="pt-2 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 max-w-xl">
               <div
-                className={`interactive-card p-3.5 squircle-card-sm border cursor-default select-none group ${
+                className={`interactive-card liquid-sheen p-3.5 squircle-card-sm border cursor-default select-none group glass-panel ${
                   isLight
-                    ? 'bg-white/95 border-indigo-200/90 hover:border-indigo-400 shadow-sm hover:shadow-[0_12px_26px_-8px_rgba(79,70,229,0.25)]'
-                    : 'glass-panel border-indigo-400/25 hover:border-indigo-400/75 hover:shadow-[0_12px_28px_-6px_rgba(99,102,241,0.48),0_0_20px_rgba(129,140,248,0.28)]'
+                    ? 'border-indigo-200/80 hover:border-indigo-400'
+                    : 'border-indigo-400/25 hover:border-indigo-400/75'
                 }`}
                 title="Today's focused study minutes"
               >
@@ -433,10 +452,10 @@ const DashboardTab = memo(function DashboardTab({
               </div>
 
               <div
-                className={`interactive-card p-3.5 squircle-card-sm border cursor-default select-none group ${
+                className={`interactive-card liquid-sheen p-3.5 squircle-card-sm border cursor-default select-none group glass-panel ${
                   isLight
-                    ? 'bg-white/95 border-emerald-200/90 hover:border-emerald-400 shadow-sm hover:shadow-[0_12px_26px_-8px_rgba(16,185,129,0.22)]'
-                    : 'glass-panel border-emerald-400/25 hover:border-emerald-400/75 hover:shadow-[0_12px_28px_-6px_rgba(16,185,129,0.48),0_0_20px_rgba(52,211,153,0.28)]'
+                    ? 'border-emerald-200/80 hover:border-emerald-400'
+                    : 'border-emerald-400/25 hover:border-emerald-400/75'
                 }`}
                 title="Today's total questions solved"
               >
@@ -448,10 +467,10 @@ const DashboardTab = memo(function DashboardTab({
               </div>
 
               <div
-                className={`interactive-card p-3.5 squircle-card-sm border cursor-default select-none group ${
+                className={`interactive-card liquid-sheen p-3.5 squircle-card-sm border cursor-default select-none group glass-panel ${
                   isLight
-                    ? 'bg-white/95 border-sky-200/90 hover:border-sky-400 shadow-sm hover:shadow-[0_12px_26px_-8px_rgba(14,165,233,0.22)]'
-                    : 'glass-panel border-sky-400/25 hover:border-sky-400/75 hover:shadow-[0_12px_28px_-6px_rgba(56,189,248,0.48),0_0_20px_rgba(56,189,248,0.28)]'
+                    ? 'border-sky-200/80 hover:border-sky-400'
+                    : 'border-sky-400/25 hover:border-sky-400/75'
                 }`}
                 title="JEE syllabus completed"
               >
@@ -462,10 +481,10 @@ const DashboardTab = memo(function DashboardTab({
               </div>
 
               <div
-                className={`interactive-card p-3.5 squircle-card-sm border cursor-default select-none group ${
+                className={`interactive-card liquid-sheen p-3.5 squircle-card-sm border cursor-default select-none group glass-panel ${
                   isLight
-                    ? 'bg-white/95 border-amber-200/90 hover:border-amber-400 shadow-sm hover:shadow-[0_12px_26px_-8px_rgba(245,158,11,0.22)]'
-                    : 'glass-panel border-amber-400/25 hover:border-amber-400/75 hover:shadow-[0_12px_28px_-6px_rgba(245,158,11,0.48),0_0_20px_rgba(251,191,36,0.28)]'
+                    ? 'border-amber-200/80 hover:border-amber-400'
+                    : 'border-amber-400/25 hover:border-amber-400/75'
                 }`}
                 title="Consecutive day study streak"
               >
@@ -485,14 +504,14 @@ const DashboardTab = memo(function DashboardTab({
                   const el = document.getElementById('target-tracker-section');
                   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-all hover:scale-[1.02] active:scale-95 group ${
+                className={`liquid-glass liquid-sheen inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all hover:scale-[1.02] active:scale-95 group ${
                   isLight
-                    ? 'bg-white/95 hover:bg-indigo-50 border-indigo-200/90 hover:border-indigo-400 text-slate-900 shadow-sm'
-                    : 'bg-white/[0.1] hover:bg-white/[0.18] border-white/25 hover:border-indigo-400/70 text-white shadow-[0_6px_18px_rgba(0,0,0,0.28)]'
+                    ? 'text-slate-900'
+                    : 'text-white'
                 }`}
                 title="Jump directly to Target & Deadline Tracker"
               >
-                <span className={`w-2 h-2 rounded-full animate-pulse ${isLight ? 'bg-indigo-600' : 'bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.85)]'}`} />
+                <span className={`w-2 h-2 rounded-full ${isLight ? 'bg-indigo-600' : 'bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.85)]'}`} />
                 <span className={`font-mono font-bold ${isLight ? 'text-indigo-700' : 'text-indigo-300'}`}>🎯 Targets:</span>
                 <span className={`font-numeric ${isLight ? 'text-slate-900' : 'text-white'}`}>{activeTargetsCount} Active</span>
                 <ArrowUpRight className={`w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform ${isLight ? 'text-indigo-600' : 'text-slate-300'}`} />
@@ -500,25 +519,27 @@ const DashboardTab = memo(function DashboardTab({
 
               <button
                 onClick={() => setShowReminderModal(true)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-all hover:scale-[1.02] active:scale-95 ${
-                  isLight
-                    ? 'bg-indigo-600 hover:bg-indigo-700 border-indigo-600 text-white shadow-[0_8px_20px_-4px_rgba(79,70,229,0.4)]'
-                    : 'bg-indigo-500/25 hover:bg-indigo-500/40 border-indigo-400/45 hover:border-indigo-300/75 text-indigo-100 shadow-[0_6px_20px_rgba(99,102,241,0.28)]'
+                className={`cta-radiant inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all hover:scale-[1.02] active:scale-95 text-white ${
+                  settings.theme === 'cyber'
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-500'
+                    : settings.theme === 'slate'
+                    ? 'bg-gradient-to-r from-cyan-500 to-indigo-500'
+                    : 'bg-gradient-to-r from-indigo-600 via-violet-500 to-indigo-500'
                 }`}
                 title="View Daily Mission Briefing & Target Deadlines"
               >
-                <Sparkles className={`w-3.5 h-3.5 ${isLight ? 'text-indigo-100' : 'text-indigo-300 drop-shadow-[0_0_6px_rgba(165,180,252,0.8)]'}`} />
+                <Sparkles className="w-3.5 h-3.5 text-white/95 drop-shadow-[0_0_6px_rgba(255,255,255,0.65)]" />
                 <span>Mission Briefing</span>
               </button>
             </div>
           </div>
 
           {/* Clock Widget on the Right (Desktop / Tablet) */}
-          <div className={`hidden lg:flex flex-col items-end justify-center shrink-0 pl-6 border-l ${isLight ? 'border-indigo-200/80' : 'border-white/10'}`}>
+          <div className={`hidden lg:flex flex-col items-end justify-center shrink-0 pl-6 border-l ${isLight ? 'border-indigo-200/80' : 'border-white/15'}`}>
             <BannerClock clockFormat={settings.clockFormat} timezone={settings.timezone} isLight={isLight} />
           </div>
         </div>
-      </motion.div>                  
+      </motion.div>
 
       {/* Subtle horizontal section divider */}
       <div className={`border-t ${themeStyles.borderStyle} my-8 opacity-65`} />
@@ -550,7 +571,7 @@ const DashboardTab = memo(function DashboardTab({
       {/* GAMIFIED STUDY STREAK COUNTER */}
       <ScrollReveal delay={0.04}>
         <div 
-          className={`bg-card border border-border rounded-2xl md:rounded-3xl p-6 md:p-7 shadow-sm ${themeStyles.cardBg} relative overflow-hidden dashboard-card-gpu hover:border-border/90 hover:shadow-md transition-all duration-200`}
+          className={`bg-card interactive-card border border-border rounded-2xl md:rounded-3xl p-6 md:p-7 shadow-sm ${themeStyles.cardBg} relative overflow-hidden dashboard-card-gpu`}
         >
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3.5 sm:gap-4.5">
@@ -560,7 +581,7 @@ const DashboardTab = memo(function DashboardTab({
                   : 'bg-accent/10 border-border/70 text-muted-foreground/50'
               }`}>
                 <Flame
-                  className={`w-7 h-7 sm:w-8 sm:h-8 ${streakStats.currentStreak > 0 ? 'text-orange-400 animate-pulse drop-shadow-[0_0_10px_rgba(249,115,22,0.75)]' : 'text-muted-foreground/40'}`}
+                  className={`w-7 h-7 sm:w-8 sm:h-8 ${streakStats.currentStreak > 0 ? 'text-orange-400 drop-shadow-[0_0_10px_rgba(249,115,22,0.75)]' : 'text-muted-foreground/40'}`}
                   fill={streakStats.currentStreak > 0 ? 'currentColor' : 'none'}
                 />
               </div>
@@ -768,14 +789,14 @@ const DashboardTab = memo(function DashboardTab({
 
       {/* Fun motivative dynamic notification */}
       {(studyMinutesToday >= (settings.dailyStudyMinutesGoal ?? 180) && questionsSolvedToday >= (settings.dailyQuestionsSolvedGoal ?? 30)) ? (
-        <div className="bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-2xl flex items-center gap-3 animate-fade-in">
-          <Sparkles className="w-5 h-5 text-emerald-500 shrink-0 animate-bounce" />
+        <div className="liquid-glass border-emerald-500/30 p-4 rounded-2xl flex items-center gap-3 animate-fade-in">
+          <Sparkles className="w-5 h-5 text-emerald-500 shrink-0" />
           <div className="text-xs text-emerald-400">
             <span className="font-bold">Outstanding focus!</span> Both daily targets have been successfully surpassed today. Keep on tracking to build supreme momentum!
           </div>
         </div>
       ) : (studyMinutesToday >= (settings.dailyStudyMinutesGoal ?? 180) || questionsSolvedToday >= (settings.dailyQuestionsSolvedGoal ?? 30)) ? (
-        <div className="bg-indigo-500/10 border border-indigo-500/20 p-4 rounded-2xl flex items-center gap-3 animate-fade-in">
+        <div className="liquid-glass border-indigo-500/30 p-4 rounded-2xl flex items-center gap-3 animate-fade-in">
           <Coffee className="w-5 h-5 text-indigo-400 shrink-0" />
           <div className="text-xs text-indigo-300">
             <span className="font-bold">Super progress!</span> You have completed one of your milestones today. Power through the remaining target to stay at peak consistency!
@@ -792,7 +813,7 @@ const DashboardTab = memo(function DashboardTab({
           
           {/* Solved ratios quick guide */}
           <div 
-            className="bg-card border border-border rounded-2xl p-6.5 space-y-4 dashboard-card-gpu hover:border-border/80 hover:shadow-md transition-all duration-200"
+            className="bg-card interactive-card border border-border rounded-2xl p-6.5 space-y-4 dashboard-card-gpu"
           >
             <h4 className="text-sm font-bold font-display tracking-tight flex items-center gap-1.5 text-foreground">
               <TrendingUp className="w-4 h-4 text-emerald-500" /> Today's Focus Pulse
@@ -821,7 +842,7 @@ const DashboardTab = memo(function DashboardTab({
 
           {/* Study History Snapshot */}
           <div 
-            className="lg:col-span-2 bg-card border border-border rounded-2xl p-6.5 space-y-4 dashboard-card-gpu hover:border-border/80 hover:shadow-md transition-all duration-200"
+            className="lg:col-span-2 bg-card interactive-card border border-border rounded-2xl p-6.5 space-y-4 dashboard-card-gpu"
           >
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-bold font-display tracking-tight flex items-center gap-1.5 text-foreground">
@@ -853,7 +874,7 @@ const DashboardTab = memo(function DashboardTab({
           
           {/* Telegram Community */}
           <div
-            className="bg-card interactive-card border border-border rounded-2xl p-5.5 shadow-sm flex flex-col justify-between hover:border-indigo-400/70 transition-all duration-200 group"
+            className="bg-card interactive-card liquid-sheen border border-border rounded-2xl p-5.5 flex flex-col justify-between group"
           >
             <div className="space-y-2">
               <div className="flex items-center justify-between">
@@ -861,11 +882,11 @@ const DashboardTab = memo(function DashboardTab({
                   Community Sync
                 </span>
               </div>
-              <h4 className="text-base font-bold font-display tracking-tight text-foreground group-hover:text-indigo-300 transition-colors">
+              <h4 className="text-base font-bold font-display tracking-tight text-foreground group-hover:text-indigo-400 transition-colors">
                 JEE CIRCLES Telegram
               </h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Join active JEE aspirants. Share doubts, discuss tough concepts, and collaborate with peers preparing for Main & Advanced.
+                Join active JEE aspirants. Share doubts, discuss tough concepts, and collaborate with peers preparing for Main &amp; Advanced.
               </p>
             </div>
 
@@ -873,7 +894,7 @@ const DashboardTab = memo(function DashboardTab({
               href="https://t.me/JEECIRCLES"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 bg-indigo-500/15 hover:bg-indigo-600 text-indigo-300 hover:text-white text-xs font-mono font-semibold py-2.5 px-4 rounded-xl text-center border border-indigo-400/40 hover:border-indigo-400 hover:shadow-[0_0_20px_rgba(99,102,241,0.5)] flex items-center justify-center gap-1.5 transition-all duration-200 outline-none"
+              className="mt-5 liquid-glass liquid-sheen bg-indigo-500/15 hover:bg-indigo-600 text-indigo-300 hover:text-white text-xs font-mono font-semibold py-2.5 px-4 rounded-xl text-center border border-indigo-400/40 hover:border-indigo-400 hover:shadow-[0_0_20px_rgba(99,102,241,0.5)] flex items-center justify-center gap-1.5 transition-all duration-200 outline-none"
             >
               Join JEE CIRCLES <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </a>
@@ -881,7 +902,7 @@ const DashboardTab = memo(function DashboardTab({
 
           {/* Exam Countdown timer link */}
           <div
-            className="bg-card interactive-card border border-border rounded-2xl p-5.5 shadow-sm flex flex-col justify-between hover:border-amber-400/70 transition-all duration-200 group"
+            className="bg-card interactive-card liquid-sheen border border-border rounded-2xl p-5.5 flex flex-col justify-between group"
           >
             <div className="space-y-2">
               <div className="flex items-center justify-between">
@@ -889,8 +910,8 @@ const DashboardTab = memo(function DashboardTab({
                   Live Countdown
                 </span>
               </div>
-              <h4 className="text-base font-bold font-display tracking-tight text-foreground group-hover:text-amber-600 dark:group-hover:text-amber-300 transition-colors">
-                JEE & NEET Exam Clock
+              <h4 className="text-base font-bold font-display tracking-tight text-foreground group-hover:text-amber-400 transition-colors">
+                JEE &amp; NEET Exam Clock
               </h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Track live countdowns and remaining preparation hours to stay grounded and keep the exam dates front and center.
@@ -901,7 +922,7 @@ const DashboardTab = memo(function DashboardTab({
               href="https://examclock-jee-neet-aspirants.vercel.app/"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 bg-amber-500/15 hover:bg-amber-600 text-amber-300 hover:text-white text-xs font-mono font-semibold py-2.5 px-4 rounded-xl text-center border border-amber-400/40 hover:border-amber-400 hover:shadow-[0_0_20px_rgba(245,158,11,0.5)] flex items-center justify-center gap-1.5 transition-all duration-200 outline-none"
+              className="mt-5 liquid-glass liquid-sheen bg-amber-500/15 hover:bg-amber-600 text-amber-300 hover:text-white text-xs font-mono font-semibold py-2.5 px-4 rounded-xl text-center border border-amber-400/40 hover:border-amber-400 hover:shadow-[0_0_20px_rgba(245,158,11,0.5)] flex items-center justify-center gap-1.5 transition-all duration-200 outline-none"
             >
               Open Exam Clock <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </a>
@@ -909,19 +930,19 @@ const DashboardTab = memo(function DashboardTab({
 
           {/* IIT JEE Guide link */}
           <div
-            className="bg-card interactive-card border border-border rounded-2xl p-5.5 shadow-sm flex flex-col justify-between hover:border-emerald-400/70 transition-all duration-200 group"
+            className="bg-card interactive-card liquid-sheen border border-border rounded-2xl p-5.5 flex flex-col justify-between group"
           >
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] uppercase font-mono font-bold text-emerald-400">
-                  Strategy & Pyqs
+                  Strategy &amp; Pyqs
                 </span>
               </div>
-              <h4 className="text-base font-bold font-display tracking-tight text-foreground group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors">
+              <h4 className="text-base font-bold font-display tracking-tight text-foreground group-hover:text-emerald-400 transition-colors">
                 IIT JEE Guide Hub
               </h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Subject prep frameworks, chapter-wise weightage analysis, and curated problem strategies for Physics, Chem & Math.
+                Subject prep frameworks, chapter-wise weightage analysis, and curated problem strategies for Physics, Chem &amp; Math.
               </p>
             </div>
 
@@ -929,7 +950,7 @@ const DashboardTab = memo(function DashboardTab({
               href="https://iit-jee-guide.vercel.app/"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 bg-emerald-500/15 hover:bg-emerald-600 text-emerald-300 hover:text-white text-xs font-mono font-semibold py-2.5 px-4 rounded-xl text-center border border-emerald-400/40 hover:border-emerald-400 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] flex items-center justify-center gap-1.5 transition-all duration-200 outline-none"
+              className="mt-5 liquid-glass liquid-sheen bg-emerald-500/15 hover:bg-emerald-600 text-emerald-300 hover:text-white text-xs font-mono font-semibold py-2.5 px-4 rounded-xl text-center border border-emerald-400/40 hover:border-emerald-400 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] flex items-center justify-center gap-1.5 transition-all duration-200 outline-none"
             >
               View Study Guides <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </a>

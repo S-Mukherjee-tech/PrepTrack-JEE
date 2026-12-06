@@ -1,5 +1,5 @@
 import { useState, useMemo, memo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import { Chapter, Subject } from '../types';
 import { CLASS_11_SYLLABUS, CLASS_12_SYLLABUS } from '../data/syllabus';
 import AnimatedCounter from './AnimatedCounter';
@@ -10,12 +10,10 @@ import {
   BookOpen, 
   Download, 
   Trash2, 
-  ArrowUpRight, 
   HelpCircle, 
   Flame, 
   Zap, 
-  Layers, 
-  Sparkles 
+  Layers 
 } from 'lucide-react';
 
 interface SyllabusTrackerProps {
@@ -52,10 +50,10 @@ const SyllabusChapterItem = memo(function SyllabusChapterItem({
   return (
     <button
       onClick={() => onToggleChapter(ch.id, !isCompleted)}
-      className={`p-3.5 rounded-xl border text-left cursor-pointer flex items-start gap-3 select-none transition-all duration-150 active:scale-[0.985] ${
+      className={`p-3.5 rounded-xl border text-left cursor-pointer flex items-start gap-3 select-none transition-all duration-150 active:scale-[0.985] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] ${
         isCompleted
-          ? 'bg-emerald-500/[0.08] dark:bg-emerald-500/15 border-emerald-400/50 hover:border-emerald-300/80 shadow-[0_0_16px_-4px_rgba(16,185,129,0.28)]'
-          : 'bg-card border-border/80 hover:bg-accent/20 hover:border-primary/60'
+          ? 'bg-emerald-500/[0.12] border-emerald-400/55 hover:border-emerald-400/80 shadow-[0_0_18px_-4px_rgba(16,185,129,0.28),inset_0_1px_0_rgba(255,255,255,0.18)]'
+          : 'bg-accent/10 border-border/75 hover:bg-accent/20 hover:border-primary/60'
       }`}
     >
       <div className="shrink-0 mt-0.5 transition-transform duration-150">
@@ -170,7 +168,7 @@ const SyllabusTracker = memo(function SyllabusTracker({ completions, onToggleCha
   };
 
   return (
-    <div className="bg-card border border-border rounded-3xl p-6 lg:p-8 shadow-sm space-y-6">
+    <div className="bg-card static-card-shell border border-border rounded-3xl p-6 lg:p-8 shadow-sm space-y-6">
       
       {/* Syllabus Header and percentage bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-border/60 pb-6">
@@ -183,7 +181,7 @@ const SyllabusTracker = memo(function SyllabusTracker({ completions, onToggleCha
         </div>
 
         {/* Global Progress Radial/Bar card */}
-        <div className="bg-accent/15 border border-border p-4 rounded-2xl flex items-center gap-4 min-w-[245px] hover:border-primary/40 transition-all duration-200">
+        <div className="glass-panel liquid-sheen p-4 rounded-2xl flex items-center gap-4 min-w-[245px] transition-all duration-200">
           <div className="relative w-12 h-12 flex items-center justify-center shrink-0">
             <svg className="w-12 h-12 transform -rotate-90">
               <circle cx="24" cy="24" r="20" stroke="currentColor" strokeWidth="3" className="text-border/40" fill="transparent" />
@@ -194,7 +192,7 @@ const SyllabusTracker = memo(function SyllabusTracker({ completions, onToggleCha
 
           <div className="space-y-0.5">
             <span className="block text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Overall Syllabus Done</span>
-            <span className="text-sm font-bold font-numeric text-indigo-500"><AnimatedCounter value={stats.completed} /> <span className="text-muted-foreground text-xs font-normal">/ {stats.total} Chapters</span></span>
+            <span className="text-sm font-bold font-numeric text-indigo-400"><AnimatedCounter value={stats.completed} /> <span className="text-muted-foreground text-xs font-normal">/ {stats.total} Chapters</span></span>
           </div>
         </div>
       </div>
@@ -205,8 +203,8 @@ const SyllabusTracker = memo(function SyllabusTracker({ completions, onToggleCha
         {/* Search and subject selectors */}
         <div className="flex flex-wrap items-center gap-3 flex-1">
           {/* Search Input */}
-          <div className="relative flex-1 min-w-[180px] bg-accent/20 border border-border rounded-xl px-3 py-2 flex items-center gap-2">
-            <Search className="w-4 h-4 text-muted-foreground" />
+          <div className="relative flex-1 min-w-[180px] glass-panel rounded-xl px-3 py-2 flex items-center gap-2">
+            <Search className="w-4 h-4 text-muted-foreground shrink-0" />
             <input
               type="text"
               placeholder="Search syllabus chapters..."
@@ -217,7 +215,7 @@ const SyllabusTracker = memo(function SyllabusTracker({ completions, onToggleCha
           </div>
 
           {/* Class Filter */}
-          <div className="flex bg-accent/15 border border-border rounded-xl p-1 text-xs gap-1 relative">
+          <div className="flex glass-panel rounded-xl p-1 text-xs gap-1 relative">
             {(['all', '11', '12'] as const).map((cl) => {
               const isSelected = activeClass === cl;
               return (
@@ -234,7 +232,7 @@ const SyllabusTracker = memo(function SyllabusTracker({ completions, onToggleCha
                   {isSelected && (
                     <motion.div
                       layoutId="syllabusClassPill"
-                      className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-xs"
+                      className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
                       transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
                     />
                   )}
@@ -245,7 +243,7 @@ const SyllabusTracker = memo(function SyllabusTracker({ completions, onToggleCha
           </div>
 
           {/* Subject Filter */}
-          <div className="flex bg-accent/15 border border-border rounded-xl p-1 text-xs gap-1 relative">
+          <div className="flex glass-panel rounded-xl p-1 text-xs gap-1 relative">
             {(['all', 'physics', 'chemistry', 'math'] as const).map((sub) => {
               const isSelected = activeSubject === sub;
               return (
@@ -262,7 +260,7 @@ const SyllabusTracker = memo(function SyllabusTracker({ completions, onToggleCha
                   {isSelected && (
                     <motion.div
                       layoutId="syllabusSubjectPill"
-                      className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-xs"
+                      className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
                       transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
                     />
                   )}
@@ -273,30 +271,31 @@ const SyllabusTracker = memo(function SyllabusTracker({ completions, onToggleCha
           </div>
 
           {/* High Yield Filter */}
-          <button
+          <motion.button
+            whileTap={{ scale: 0.96 }}
             onClick={() => setFocusHighYield(!focusHighYield)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 border ${
               focusHighYield
-                ? 'bg-amber-500/15 border-amber-500/40 text-amber-400 shadow-xs'
-                : 'bg-accent/15 border-border/70 text-muted-foreground hover:text-foreground hover:bg-accent/30'
+                ? 'bg-amber-500/15 border-amber-500/45 text-amber-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                : 'glass-panel text-muted-foreground hover:text-foreground'
             }`}
           >
             <Flame className={`w-3.5 h-3.5 ${focusHighYield ? 'text-amber-400' : 'text-muted-foreground'}`} />
             High-Yield Focus (35%)
-          </button>
+          </motion.button>
         </div>
 
         {/* Download links */}
-        <div className="flex w-full sm:w-auto bg-accent/10 border border-border/70 rounded-2xl p-1.5 items-center gap-2 justify-stretch sm:justify-start shrink-0">
+        <div className="flex w-full sm:w-auto glass-panel rounded-2xl p-1.5 items-center gap-2 justify-stretch sm:justify-start shrink-0">
           <button
             onClick={() => handleDownloadSyllabus('main')}
-            className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 text-[11px] font-numeric font-bold text-indigo-400 hover:text-white cursor-pointer bg-card hover:bg-indigo-600 px-3 py-1.5 rounded-xl border border-border/80 hover:border-indigo-400 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-2px_rgba(99,102,241,0.5),0_0_20px_1px_rgba(99,102,241,0.4)] active:scale-95 shadow-2xs whitespace-nowrap"
+            className="flex-1 sm:flex-initial liquid-sheen flex items-center justify-center gap-1.5 text-[11px] font-numeric font-bold text-indigo-400 hover:text-white cursor-pointer bg-indigo-500/10 hover:bg-indigo-600 px-3 py-1.5 rounded-xl border border-indigo-500/25 hover:border-indigo-400 transition-all duration-200 active:scale-95 whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" /> Main Syllabus
           </button>
           <button
             onClick={() => handleDownloadSyllabus('advanced')}
-            className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 text-[11px] font-numeric font-bold text-emerald-400 hover:text-white cursor-pointer bg-card hover:bg-emerald-600 px-3 py-1.5 rounded-xl border border-border/80 hover:border-emerald-400 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-2px_rgba(16,185,129,0.5),0_0_20px_1px_rgba(16,185,129,0.4)] active:scale-95 shadow-2xs whitespace-nowrap"
+            className="flex-1 sm:flex-initial liquid-sheen flex items-center justify-center gap-1.5 text-[11px] font-numeric font-bold text-emerald-400 hover:text-white cursor-pointer bg-emerald-500/10 hover:bg-emerald-600 px-3 py-1.5 rounded-xl border border-emerald-500/25 hover:border-emerald-400 transition-all duration-200 active:scale-95 whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" /> Adv Syllabus
           </button>

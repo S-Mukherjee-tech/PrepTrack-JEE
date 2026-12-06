@@ -90,12 +90,12 @@ export const WindowedStudyLog = memo(function WindowedStudyLog({
                 <div
                   key={s.id}
                   style={{ height: `${itemHeight - 12}px`, marginBottom: '12px' }}
-                  className="p-4 rounded-2xl bg-accent/10 border border-border/80 text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between hover:border-primary/40 hover:bg-accent/20 hover:shadow-[0_8px_24px_-4px_rgba(0,0,0,0.3)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] gap-4 dashboard-card-gpu"
+                  className="p-4 rounded-2xl glass-panel border border-border/70 text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between hover:border-primary/45 transition-all duration-200 gap-4 dashboard-card-gpu"
                 >
                   <div className="space-y-1 min-w-0 flex-1">
                     <div className="flex gap-2 items-center">
                       <span className="font-bold text-foreground text-sm uppercase font-display truncate block max-w-[200px] sm:max-w-xs">{s.sessionName}</span>
-                      <span className="text-[10px] font-sans font-semibold text-muted-foreground uppercase bg-accent/30 px-1.5 py-0.5 rounded shrink-0">
+                      <span className="text-[10px] font-sans font-semibold text-muted-foreground uppercase bg-accent/20 px-1.5 py-0.5 rounded shrink-0">
                         {s.mode || 'normal'} mode
                       </span>
                     </div>
@@ -106,7 +106,7 @@ export const WindowedStudyLog = memo(function WindowedStudyLog({
                   </div>
 
                   <div className="flex items-center gap-4 self-end sm:self-auto shrink-0">
-                    <span className="text-xs font-bold font-numeric text-indigo-500 bg-indigo-500/10 px-3 py-1 rounded-xl tabular-nums">
+                    <span className="text-xs font-bold font-numeric text-indigo-400 bg-indigo-500/12 border border-indigo-500/20 px-3 py-1 rounded-xl tabular-nums">
                       {hrsStr > 0 ? `${hrsStr}h ${minsStr}m` : `${minsStr}m`}
                     </span>
 
@@ -127,7 +127,7 @@ export const WindowedStudyLog = memo(function WindowedStudyLog({
               <div
                 key={s.id}
                 style={{ height: `${itemHeight - 10}px`, marginBottom: '10px' }}
-                className="flex items-center justify-between p-3 rounded-xl bg-accent/15 border border-border/50 text-xs hover:border-primary/30 hover:bg-accent/25 hover:shadow-[0_6px_20px_-4px_rgba(0,0,0,0.25)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dashboard-card-gpu"
+                className="flex items-center justify-between p-3 rounded-xl glass-panel border border-border/60 text-xs hover:border-primary/40 transition-all duration-200 dashboard-card-gpu"
               >
                 <div className="space-y-0.5 min-w-0 flex-1">
                   <span className="font-bold text-foreground block truncate">{s.sessionName}</span>
@@ -137,7 +137,7 @@ export const WindowedStudyLog = memo(function WindowedStudyLog({
                 </div>
 
                 <div className="flex items-center gap-4 shrink-0">
-                  <span className="font-bold font-numeric text-indigo-500 bg-indigo-500/10 px-2 py-0.5 rounded tabular-nums">
+                  <span className="font-bold font-numeric text-indigo-400 bg-indigo-500/12 border border-indigo-500/20 px-2 py-0.5 rounded tabular-nums">
                     {mins > 0 ? `${mins} m` : `${s.duration} s`}
                   </span>
 

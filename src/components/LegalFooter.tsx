@@ -1,4 +1,5 @@
 import React, { useState, useEffect, memo } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { Shield, FileText, Scale, Database, X } from 'lucide-react';
 import { BrandingLogo } from './BrandingLogo';
 import { ThemeType } from '../types';
@@ -133,10 +134,10 @@ export const LegalFooter = memo(function LegalFooter({ theme, onNavigateTab }: L
   return (
     <>
       <footer
-        className={`relative z-10 border-t mt-12 pt-10 pb-28 xl:pb-10 transition-colors ${
+        className={`relative z-10 border-t mt-12 pt-10 pb-28 xl:pb-10 transition-colors backdrop-blur-2xl saturate-150 ${
           isLight
-            ? 'border-slate-200/80 bg-white/75 text-slate-600'
-            : 'border-white/[0.08] bg-[#040612]/75 text-slate-400'
+            ? 'border-slate-300/60 bg-white/65 text-slate-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]'
+            : 'border-white/[0.1] bg-[#040715]/55 text-slate-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
@@ -159,7 +160,7 @@ export const LegalFooter = memo(function LegalFooter({ theme, onNavigateTab }: L
                   </div>
                 </div>
                 <span
-                  className={`font-brand text-lg font-extrabold tracking-[-0.03em] leading-none ${
+                  className={`font-brand text-[20px] font-bold tracking-[-0.04em] leading-none ${
                     isLight ? 'text-slate-900' : 'text-white'
                   }`}
                 >
@@ -278,107 +279,121 @@ export const LegalFooter = memo(function LegalFooter({ theme, onNavigateTab }: L
         </div>
       </footer>
 
-      {/* LEGAL DOCUMENT MODAL */}
-      {activeDoc && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="legal-modal-title"
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75"
-          onClick={() => setActiveDoc(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl border shadow-2xl overflow-hidden ${
-              isLight
-                ? 'bg-white border-slate-200 text-slate-900'
-                : 'bg-[#0b1021] border-white/15 text-slate-100'
-            }`}
+      {/* LEGAL DOCUMENT LIQUID GLASS MODAL */}
+      <AnimatePresence>
+        {activeDoc && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="legal-modal-title"
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-lg"
+            onClick={() => setActiveDoc(null)}
           >
-            {/* Modal Header */}
-            <div
-              className={`px-6 py-4 border-b flex items-center justify-between gap-4 ${
-                isLight ? 'border-slate-200 bg-slate-50/70' : 'border-white/10 bg-white/[0.02]'
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 12 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+              onClick={(e) => e.stopPropagation()}
+              className={`w-full max-w-2xl max-h-[85vh] flex flex-col rounded-3xl liquid-modal overflow-hidden ${
+                isLight ? 'text-slate-900' : 'text-slate-100'
               }`}
             >
-              <div className="flex items-center gap-2.5">
-                <currentSection.icon className="w-5 h-5 text-primary shrink-0" />
-                <div>
-                  <h3 id="legal-modal-title" className="text-base font-bold tracking-tight">
-                    {currentSection.title}
-                  </h3>
-                  <p className="text-[11px] text-muted-foreground">
-                    Effective &amp; Last Updated: {currentSection.updated}
-                  </p>
+              {/* Modal Header */}
+              <div
+                className={`px-6 py-4 border-b flex items-center justify-between gap-4 ${
+                  isLight ? 'border-slate-200/80 bg-white/50' : 'border-white/10 bg-white/[0.03]'
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <currentSection.icon className="w-5 h-5 text-primary shrink-0" />
+                  <div>
+                    <h3 id="legal-modal-title" className="text-base font-bold tracking-tight">
+                      {currentSection.title}
+                    </h3>
+                    <p className="text-[11px] text-muted-foreground">
+                      Effective &amp; Last Updated: {currentSection.updated}
+                    </p>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveDoc(null)}
+                  aria-label="Close legal document"
+                  className="p-2 rounded-xl hover:bg-accent/20 text-muted-foreground hover:text-foreground cursor-pointer transition-colors min-w-[40px] min-h-[40px] flex items-center justify-center"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveDoc(null)}
-                aria-label="Close legal document"
-                className="p-2 rounded-xl hover:bg-accent/20 text-muted-foreground hover:text-foreground cursor-pointer transition-colors min-w-[40px] min-h-[40px] flex items-center justify-center"
+
+              {/* Document Switcher Tabs with spring capsule */}
+              <div
+                className={`px-6 py-2.5 border-b flex items-center gap-1.5 overflow-x-auto no-scrollbar ${
+                  isLight ? 'border-slate-200/80 bg-white/40' : 'border-white/[0.08] bg-black/20'
+                }`}
               >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+                {LEGAL_SECTIONS.map((doc) => {
+                  const isSelected = doc.id === activeDoc;
+                  return (
+                    <button
+                      key={doc.id}
+                      type="button"
+                      onClick={() => setActiveDoc(doc.id)}
+                      className={`relative px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                        isSelected
+                          ? 'text-white font-semibold'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.06]'
+                      }`}
+                    >
+                      {isSelected && (
+                        <motion.span
+                          layoutId="legalModalTabPill"
+                          transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                          className="absolute inset-0 rounded-lg bg-primary -z-0"
+                        />
+                      )}
+                      <span className="relative z-10">{doc.shortLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-            {/* Document Switcher Tabs */}
-            <div
-              className={`px-6 py-2.5 border-b flex items-center gap-1.5 overflow-x-auto no-scrollbar ${
-                isLight ? 'border-slate-200 bg-slate-50/40' : 'border-white/[0.07] bg-black/20'
-              }`}
-            >
-              {LEGAL_SECTIONS.map((doc) => {
-                const isSelected = doc.id === activeDoc;
-                return (
-                  <button
-                    key={doc.id}
-                    type="button"
-                    onClick={() => setActiveDoc(doc.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                      isSelected
-                        ? 'bg-primary text-white font-semibold'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.06]'
-                    }`}
-                  >
-                    {doc.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
+              {/* Modal Scrollable Body */}
+              <div className="p-6 overflow-y-auto space-y-5 text-xs sm:text-sm leading-relaxed">
+                {currentSection.paragraphs.map((item) => (
+                  <section key={item.heading} className="space-y-1.5">
+                    <h4 className={`font-semibold text-sm ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                      {item.heading}
+                    </h4>
+                    <p className={isLight ? 'text-slate-600' : 'text-slate-300'}>
+                      {item.body}
+                    </p>
+                  </section>
+                ))}
+              </div>
 
-            {/* Modal Scrollable Body */}
-            <div className="p-6 overflow-y-auto space-y-5 text-xs sm:text-sm leading-relaxed">
-              {currentSection.paragraphs.map((item) => (
-                <section key={item.heading} className="space-y-1.5">
-                  <h4 className={`font-semibold text-sm ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                    {item.heading}
-                  </h4>
-                  <p className={isLight ? 'text-slate-600' : 'text-slate-300'}>
-                    {item.body}
-                  </p>
-                </section>
-              ))}
-            </div>
-
-            {/* Modal Footer */}
-            <div
-              className={`px-6 py-3.5 border-t flex items-center justify-between text-xs ${
-                isLight ? 'border-slate-200 bg-slate-50/70' : 'border-white/10 bg-white/[0.02]'
-              }`}
-            >
-              <span className="text-muted-foreground">PrepTrack Legal &amp; Compliance</span>
-              <button
-                type="button"
-                onClick={() => setActiveDoc(null)}
-                className="px-4 py-2 rounded-xl bg-primary text-white font-semibold hover:opacity-90 cursor-pointer transition-opacity"
+              {/* Modal Footer */}
+              <div
+                className={`px-6 py-3.5 border-t flex items-center justify-between text-xs ${
+                  isLight ? 'border-slate-200/80 bg-white/50' : 'border-white/10 bg-white/[0.03]'
+                }`}
               >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+                <span className="text-muted-foreground">PrepTrack Legal &amp; Compliance</span>
+                <button
+                  type="button"
+                  onClick={() => setActiveDoc(null)}
+                  className="cta-radiant px-4 py-2 rounded-xl bg-primary text-white font-semibold cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 });

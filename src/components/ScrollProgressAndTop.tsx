@@ -102,12 +102,16 @@ export const ScrollProgressAndTop = memo(function ScrollProgressAndTop({ theme }
             className="fixed bottom-24 xl:bottom-8 right-5 sm:right-6 p-2.5 rounded-full border z-40 cursor-pointer flex items-center justify-center group scroll-top-glow-btn"
             style={{
               background:
-                theme === 'cyber' ? 'rgba(5, 24, 15, 0.94)' :
-                theme === 'light' ? 'rgba(255, 255, 255, 0.96)' :
-                theme === 'slate' ? 'rgba(11, 18, 42, 0.94)' :
-                'rgba(14, 18, 36, 0.94)',
-              borderColor: `rgba(${glowRgb}, 0.42)`,
-              boxShadow: `0 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(${glowRgb}, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16)`,
+                theme === 'cyber' ? 'rgba(8, 30, 20, 0.56)' :
+                theme === 'light' ? 'rgba(255, 255, 255, 0.78)' :
+                theme === 'slate' ? 'rgba(13, 24, 52, 0.58)' :
+                'rgba(18, 24, 52, 0.56)',
+              backdropFilter: 'blur(18px) saturate(175%)',
+              WebkitBackdropFilter: 'blur(18px) saturate(175%)',
+              borderColor: `rgba(${glowRgb}, 0.44)`,
+              boxShadow: theme === 'light'
+                ? `0 12px 28px rgba(15, 23, 42, 0.14), 0 0 18px rgba(${glowRgb}, 0.2), inset 0 1.5px 0 rgba(255, 255, 255, 1)`
+                : `0 12px 30px rgba(0, 0, 0, 0.52), 0 0 20px rgba(${glowRgb}, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 0.34)`,
             }}
             title="Back to top"
             aria-label="Scroll back to top"

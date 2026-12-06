@@ -44,17 +44,21 @@ export const PageTransition = memo(function PageTransition({
 }: PageTransitionProps) {
   const shouldReduceMotion = useReducedMotion();
   const isSubview = variant === 'subview';
-  const xOffset = isSubview ? 6 : 8;
+  const xOffset = isSubview ? 8 : 12;
 
   return (
     <div className={`relative w-full page-transition-wrapper ${className}`}>
       <motion.div
         key={activeKey}
-        initial={shouldReduceMotion ? { opacity: 0.9 } : { opacity: 0, x: direction * xOffset }}
-        animate={{ opacity: 1, x: 0 }}
+        initial={
+          shouldReduceMotion
+            ? { opacity: 0.9 }
+            : { opacity: 0, x: direction * xOffset, scale: 0.992 }
+        }
+        animate={{ opacity: 1, x: 0, scale: 1 }}
         transition={{
-          duration: shouldReduceMotion ? 0.05 : 0.14,
-          ease: [0.16, 1, 0.3, 1],
+          duration: shouldReduceMotion ? 0.05 : 0.22,
+          ease: [0.22, 1, 0.36, 1],
         }}
         className="w-full"
       >
