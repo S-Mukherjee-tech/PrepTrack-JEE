@@ -107,16 +107,12 @@ export function DesktopDragScroll() {
       const maxScroll = getMaxScroll(el);
 
       if (isDragging) {
-        // Clamp target within scrollable bounds
+        // Clamp target within scrollable bounds and track pointer 1:1 per frame for zero drag lag
         targetScrollTop = Math.max(0, Math.min(maxScroll, targetScrollTop));
-        // Silky low-latency exponential approach during drag
-        const lerpAlpha = 1 - Math.pow(0.62, frameScale);
-        currentScrollTop += (targetScrollTop - currentScrollTop) * lerpAlpha;
-
-        if (Math.abs(targetScrollTop - currentScrollTop) < 0.25) {
+        if (Math.abs(targetScrollTop - currentScrollTop) >= 0.2) {
           currentScrollTop = targetScrollTop;
+          writeScrollTop(el, currentScrollTop);
         }
-        writeScrollTop(el, currentScrollTop);
 
         // Decay stale velocity gently if user pauses mouse while holding down
         if (now - lastSampleTime > 48) {

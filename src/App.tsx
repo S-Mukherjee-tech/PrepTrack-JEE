@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, LayoutGroup } from 'motion/react';
 import { PrepTrackDB } from './db';
 import { RateLimiter } from './utils/rateLimit';
 import { validateNumber, validateString, validateDate } from './utils/validators';
@@ -249,18 +249,30 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [settings.theme]);
 
-  // Load database files
+  // Load database files concurrently for instant workspace completion
   useEffect(() => {
+    let cancelled = false;
     async function initDB() {
       try {
-        const loadedSettings = await PrepTrackDB.getSettings();
-        const loadedSessions = await PrepTrackDB.getStudySessions();
-        const loadedQuestions = await PrepTrackDB.getQuestionsSolved();
-        const loadedErrors = await PrepTrackDB.getErrorBook();
-        const loadedImportance = await PrepTrackDB.getSpecialImportance();
-        const loadedCompletions = await PrepTrackDB.getChapterCompletion();
-        const loadedMockTests = await PrepTrackDB.getMockTests();
+        const [
+          loadedSettings,
+          loadedSessions,
+          loadedQuestions,
+          loadedErrors,
+          loadedImportance,
+          loadedCompletions,
+          loadedMockTests,
+        ] = await Promise.all([
+          PrepTrackDB.getSettings(),
+          PrepTrackDB.getStudySessions(),
+          PrepTrackDB.getQuestionsSolved(),
+          PrepTrackDB.getErrorBook(),
+          PrepTrackDB.getSpecialImportance(),
+          PrepTrackDB.getChapterCompletion(),
+          PrepTrackDB.getMockTests(),
+        ]);
 
+        if (cancelled) return;
         setSettings(loadedSettings);
         setSessions(loadedSessions);
         setQuestions(loadedQuestions);
@@ -271,19 +283,35 @@ export default function App() {
       } catch (err) {
         console.error('Failed to load local database logs', err);
       } finally {
-        setDbLoading(false);
+        if (!cancelled) {
+          setDbLoading(false);
+        }
       }
     }
     initDB();
 
-    // Preload workspace tab modules during browser idle time so tab transitions are instantaneous
+    // Preload workspace tab modules gently during browser idle time after initial dashboard settles
+    let idleHandle: number | null = null;
     const preloadTimer = setTimeout(() => {
-      Object.values(TAB_PRELOADERS).forEach((preload) => {
-        preload().catch(() => {});
-      });
-    }, 300);
+      const runPreload = () => {
+        Object.values(TAB_PRELOADERS).forEach((preload) => {
+          preload().catch(() => {});
+        });
+      };
+      if (typeof (window as any).requestIdleCallback === 'function') {
+        idleHandle = (window as any).requestIdleCallback(runPreload, { timeout: 2500 });
+      } else {
+        runPreload();
+      }
+    }, 1200);
 
-    return () => clearTimeout(preloadTimer);
+    return () => {
+      cancelled = true;
+      clearTimeout(preloadTimer);
+      if (idleHandle !== null && typeof (window as any).cancelIdleCallback === 'function') {
+        (window as any).cancelIdleCallback(idleHandle);
+      }
+    };
   }, []);
 
   const handlePreloadTab = useCallback((tabId: string) => {
@@ -811,7 +839,7 @@ export default function App() {
       <CosmicBackground theme={settings.theme} />
 
       {/* GLOBAL NAVBAR HEADER */}
-      <header className={themeStyles.headerBg}>
+      <header className={themeStyles.headerBg} style={{ contain: 'layout style' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-4">
           <button
             type="button"
@@ -872,64 +900,71 @@ export default function App() {
           </div>
 
           {/* Nav Segmented Control for PC */}
-          <nav className="hidden xl:flex items-center p-1 rounded-2xl glass-panel gap-1 shadow-sm">
-            {[
-              { id: 'dashboard', label: 'Dashboard', icon: Timer },
-              { id: 'analytics', label: 'Analytics', icon: BarChart },
-              { id: 'questions', label: 'Questions', icon: Sparkles },
-              { id: 'syllabus', label: 'Syllabus', icon: BookOpen },
-              { id: 'notes', label: 'Mistakes Book', icon: BookMarked },
-              { id: 'mock_tests', label: 'Mock Tests', icon: Award },
-              { id: 'settings', label: 'Settings', icon: Settings },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <motion.button
-                  key={tab.id}
-                  whileHover={isActive ? undefined : { y: -1 }}
-                  whileTap={{ scale: 0.94 }}
-                  transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-                  onMouseEnter={() => handlePreloadTab(tab.id)}
-                  onFocus={() => handlePreloadTab(tab.id)}
-                  onClick={() => handleTabChange(tab.id as any)}
-                  className={`px-3 py-1.5 flex items-center gap-1.5 text-xs font-semibold relative transition-colors duration-150 cursor-pointer outline-none rounded-xl select-none whitespace-nowrap shrink-0 group ${
-                    isActive
-                      ? settings.theme === 'light'
-                        ? 'text-indigo-700 font-bold'
-                        : 'text-white font-bold'
-                      : settings.theme === 'light'
-                      ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.08]'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.div
-                      layoutId="activeDesktopSegment"
-                      className={`absolute inset-0 rounded-xl -z-0 ${
-                        settings.theme === 'light'
-                          ? 'bg-white/95 border border-indigo-300/75'
-                          : 'bg-primary/22 border border-primary/55'
-                      }`}
-                      style={{
-                        boxShadow: settings.theme === 'light'
-                          ? '0 4px 14px -2px rgba(79, 70, 229, 0.18), inset 0 1px 0 rgba(255, 255, 255, 1)'
-                          : '0 0 20px -2px rgba(var(--glow-rgb, 129, 140, 248), 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.34)'
-                      }}
-                      transition={{ type: 'spring', stiffness: 480, damping: 32, mass: 0.6 }}
-                    />
-                  )}
-                  <Icon
-                    className={`w-3.5 h-3.5 shrink-0 z-10 transition-transform duration-200 ${
-                      isActive ? 'text-primary scale-110' : 'opacity-75 group-hover:opacity-100'
+          <LayoutGroup id="desktop-nav-tabs">
+            <nav
+              aria-label="Desktop Navigation"
+              className="hidden xl:flex items-center p-1 rounded-2xl glass-panel gap-1 shadow-sm relative"
+              style={{ contain: 'layout style' }}
+            >
+              {[
+                { id: 'dashboard', label: 'Dashboard', icon: Timer },
+                { id: 'analytics', label: 'Analytics', icon: BarChart },
+                { id: 'questions', label: 'Questions', icon: Sparkles },
+                { id: 'syllabus', label: 'Syllabus', icon: BookOpen },
+                { id: 'notes', label: 'Mistakes Book', icon: BookMarked },
+                { id: 'mock_tests', label: 'Mock Tests', icon: Award },
+                { id: 'settings', label: 'Settings', icon: Settings },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <motion.button
+                    key={tab.id}
+                    whileHover={isActive ? undefined : { y: -1 }}
+                    whileTap={{ scale: 0.94 }}
+                    transition={{ type: 'spring', stiffness: 500, damping: 28 }}
+                    onMouseEnter={() => handlePreloadTab(tab.id)}
+                    onFocus={() => handlePreloadTab(tab.id)}
+                    onClick={() => handleTabChange(tab.id as any)}
+                    className={`px-3 py-1.5 flex items-center gap-1.5 text-xs font-semibold relative transition-colors duration-150 cursor-pointer outline-none rounded-xl select-none whitespace-nowrap shrink-0 group ${
+                      isActive
+                        ? settings.theme === 'light'
+                          ? 'text-indigo-700 font-bold'
+                          : 'text-white font-bold'
+                        : settings.theme === 'light'
+                        ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.08]'
                     }`}
-                    style={isActive ? { filter: 'drop-shadow(0 0 6px var(--glow-color))' } : undefined}
-                  />
-                  <span className={`z-10 ${settings.theme === 'light' && isActive ? 'text-indigo-700' : ''}`}>{tab.label}</span>
-                </motion.button>
-              );
-            })}
-          </nav>
+                  >
+                    {isActive && (
+                      <motion.div
+                        layout="position"
+                        layoutId="activeDesktopSegment"
+                        className={`absolute inset-0 rounded-xl -z-0 ${
+                          settings.theme === 'light'
+                            ? 'bg-white/95 border border-indigo-300/75'
+                            : 'bg-primary/22 border border-primary/55'
+                        }`}
+                        style={{
+                          boxShadow: settings.theme === 'light'
+                            ? '0 4px 14px -2px rgba(79, 70, 229, 0.18), inset 0 1px 0 rgba(255, 255, 255, 1)'
+                            : '0 0 20px -2px rgba(var(--glow-rgb, 129, 140, 248), 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.34)'
+                        }}
+                        transition={{ type: 'spring', stiffness: 480, damping: 32, mass: 0.6 }}
+                      />
+                    )}
+                    <Icon
+                      className={`w-3.5 h-3.5 shrink-0 z-10 transition-transform duration-200 ${
+                        isActive ? 'text-primary scale-110' : 'opacity-75 group-hover:opacity-100'
+                      }`}
+                      style={isActive ? { filter: 'drop-shadow(0 0 6px var(--glow-color))' } : undefined}
+                    />
+                    <span className={`z-10 ${settings.theme === 'light' && isActive ? 'text-indigo-700' : ''}`}>{tab.label}</span>
+                  </motion.button>
+                );
+              })}
+            </nav>
+          </LayoutGroup>
 
           {/* Header Utilities: Live Clock & Theme Toggler */}
           <div className="flex items-center gap-2">
@@ -973,69 +1008,73 @@ export default function App() {
       </header>
 
       {/* MOBILE CONSOLE NAVIGATION DOCK */}
-      <nav
-        aria-label="Mobile Navigation"
-        className="xl:hidden fixed bottom-[calc(0.875rem+env(safe-area-inset-bottom,0px))] inset-x-2.5 sm:inset-x-6 max-w-md sm:max-w-xl md:max-w-2xl mx-auto z-40 floating-dock rounded-[28px] flex items-center justify-around px-1.5 sm:px-3 py-1.5"
-      >
-        {[
-          { id: 'dashboard', label: 'Home', icon: Timer },
-          { id: 'analytics', label: 'Stats', icon: BarChart },
-          { id: 'questions', label: 'Solved', icon: Sparkles },
-          { id: 'syllabus', label: 'Syllabus', icon: BookOpen },
-          { id: 'notes', label: 'Mistakes', icon: BookMarked },
-          { id: 'mock_tests', label: 'Tests', icon: Award },
-          { id: 'settings', label: 'Settings', icon: Settings },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <motion.button
-              key={tab.id}
-              whileHover={isActive ? undefined : { y: -1.5 }}
-              whileTap={{ scale: 0.88 }}
-              transition={{ type: 'spring', stiffness: 520, damping: 28 }}
-              onTouchStart={() => handlePreloadTab(tab.id)}
-              onMouseEnter={() => handlePreloadTab(tab.id)}
-              onClick={() => handleTabChange(tab.id as any)}
-              className={`flex-1 py-1.5 sm:py-2 flex flex-col items-center justify-center gap-0.5 sm:gap-1 relative transition-all duration-150 outline-none select-none cursor-pointer touch-target-expand min-w-0 rounded-2xl ${
-                isActive
-                  ? settings.theme === 'light'
-                    ? 'text-indigo-700 font-bold'
-                    : 'text-primary font-bold'
-                  : 'text-muted-foreground hover:text-foreground font-medium'
-              }`}
-            >
-              {isActive && (
-                <motion.div
-                  layoutId="activeMobileTabPill"
-                  className={`absolute inset-x-0.5 sm:inset-x-1 inset-y-0.5 rounded-2xl -z-0 ${
-                    settings.theme === 'light'
-                      ? 'bg-white/95 border border-indigo-300/75'
-                      : 'bg-primary/24 border border-primary/60'
-                  }`}
-                  style={{
-                    boxShadow: settings.theme === 'light'
-                      ? '0 4px 14px -2px rgba(79, 70, 229, 0.2), inset 0 1px 0 rgba(255, 255, 255, 1)'
-                      : '0 0 22px -2px rgba(var(--glow-rgb, 129, 140, 248), 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.34)'
-                  }}
-                  transition={{ type: 'spring', stiffness: 480, damping: 32, mass: 0.65 }}
-                />
-              )}
-              <motion.div
-                animate={{ scale: isActive ? 1.14 : 1 }}
-                transition={{ type: 'spring', stiffness: 480, damping: 22 }}
-                className="z-10 shrink-0"
+      <LayoutGroup id="mobile-nav-tabs">
+        <nav
+          aria-label="Mobile Navigation"
+          style={{ contain: 'layout style' }}
+          className="xl:hidden fixed bottom-[calc(0.875rem+env(safe-area-inset-bottom,0px))] inset-x-2.5 sm:inset-x-6 max-w-md sm:max-w-xl md:max-w-2xl mx-auto z-40 floating-dock rounded-[28px] flex items-center justify-around px-1.5 sm:px-3 py-1.5"
+        >
+          {[
+            { id: 'dashboard', label: 'Home', icon: Timer },
+            { id: 'analytics', label: 'Stats', icon: BarChart },
+            { id: 'questions', label: 'Solved', icon: Sparkles },
+            { id: 'syllabus', label: 'Syllabus', icon: BookOpen },
+            { id: 'notes', label: 'Mistakes', icon: BookMarked },
+            { id: 'mock_tests', label: 'Tests', icon: Award },
+            { id: 'settings', label: 'Settings', icon: Settings },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <motion.button
+                key={tab.id}
+                whileHover={isActive ? undefined : { y: -1.5 }}
+                whileTap={{ scale: 0.88 }}
+                transition={{ type: 'spring', stiffness: 520, damping: 28 }}
+                onTouchStart={() => handlePreloadTab(tab.id)}
+                onMouseEnter={() => handlePreloadTab(tab.id)}
+                onClick={() => handleTabChange(tab.id as any)}
+                className={`flex-1 py-1.5 sm:py-2 flex flex-col items-center justify-center gap-0.5 sm:gap-1 relative transition-colors duration-150 outline-none select-none cursor-pointer touch-target-expand min-w-0 rounded-2xl ${
+                  isActive
+                    ? settings.theme === 'light'
+                      ? 'text-indigo-700 font-bold'
+                      : 'text-primary font-bold'
+                    : 'text-muted-foreground hover:text-foreground font-medium'
+                }`}
               >
-                <Icon
-                  className="w-4 h-4 sm:w-4.5 sm:h-4.5"
-                  style={isActive ? { filter: 'drop-shadow(0 0 7px var(--glow-color))' } : undefined}
-                />
-              </motion.div>
-              <span className="z-10 text-[8.5px] sm:text-[10px] font-bold leading-none tracking-tight truncate max-w-full text-center px-0.5">{tab.label}</span>
-            </motion.button>
-          );
-        })}
-      </nav>
+                {isActive && (
+                  <motion.div
+                    layout="position"
+                    layoutId="activeMobileTabPill"
+                    className={`absolute inset-x-0.5 sm:inset-x-1 inset-y-0.5 rounded-2xl -z-0 ${
+                      settings.theme === 'light'
+                        ? 'bg-white/95 border border-indigo-300/75'
+                        : 'bg-primary/24 border border-primary/60'
+                    }`}
+                    style={{
+                      boxShadow: settings.theme === 'light'
+                        ? '0 4px 14px -2px rgba(79, 70, 229, 0.2), inset 0 1px 0 rgba(255, 255, 255, 1)'
+                        : '0 0 22px -2px rgba(var(--glow-rgb, 129, 140, 248), 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.34)'
+                    }}
+                    transition={{ type: 'spring', stiffness: 480, damping: 32, mass: 0.65 }}
+                  />
+                )}
+                <motion.div
+                  animate={{ scale: isActive ? 1.14 : 1 }}
+                  transition={{ type: 'spring', stiffness: 480, damping: 22 }}
+                  className="z-10 shrink-0"
+                >
+                  <Icon
+                    className="w-4 h-4 sm:w-4.5 sm:h-4.5"
+                    style={isActive ? { filter: 'drop-shadow(0 0 7px var(--glow-color))' } : undefined}
+                  />
+                </motion.div>
+                <span className="z-10 text-[8.5px] sm:text-[10px] font-bold leading-none tracking-tight truncate max-w-full text-center px-0.5">{tab.label}</span>
+              </motion.button>
+            );
+          })}
+        </nav>
+      </LayoutGroup>
 
       {/* CORE FRAME CONTAINER */}
       <main className={themeStyles.container}>

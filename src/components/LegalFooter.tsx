@@ -1,5 +1,5 @@
 import React, { useState, useEffect, memo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, LayoutGroup } from 'motion/react';
 import { Shield, FileText, Scale, Database, X } from 'lucide-react';
 import { BrandingLogo } from './BrandingLogo';
 import { ThemeType } from '../types';
@@ -134,7 +134,7 @@ export const LegalFooter = memo(function LegalFooter({ theme, onNavigateTab }: L
   return (
     <>
       <footer
-        className={`relative z-10 border-t mt-12 pt-10 pb-28 xl:pb-10 transition-colors backdrop-blur-2xl saturate-150 ${
+        className={`relative z-10 border-t mt-12 pt-10 pb-28 xl:pb-10 transition-colors backdrop-blur-md saturate-140 ${
           isLight
             ? 'border-slate-300/60 bg-white/65 text-slate-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]'
             : 'border-white/[0.1] bg-[#040715]/55 text-slate-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
@@ -330,36 +330,40 @@ export const LegalFooter = memo(function LegalFooter({ theme, onNavigateTab }: L
               </div>
 
               {/* Document Switcher Tabs with spring capsule */}
-              <div
-                className={`px-6 py-2.5 border-b flex items-center gap-1.5 overflow-x-auto no-scrollbar ${
-                  isLight ? 'border-slate-200/80 bg-white/40' : 'border-white/[0.08] bg-black/20'
-                }`}
-              >
-                {LEGAL_SECTIONS.map((doc) => {
-                  const isSelected = doc.id === activeDoc;
-                  return (
-                    <button
-                      key={doc.id}
-                      type="button"
-                      onClick={() => setActiveDoc(doc.id)}
-                      className={`relative px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                        isSelected
-                          ? 'text-white font-semibold'
-                          : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.06]'
-                      }`}
-                    >
-                      {isSelected && (
-                        <motion.span
-                          layoutId="legalModalTabPill"
-                          transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                          className="absolute inset-0 rounded-lg bg-primary -z-0"
-                        />
-                      )}
-                      <span className="relative z-10">{doc.shortLabel}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <LayoutGroup id="legal-modal-tabs">
+                <div
+                  className={`px-6 py-2.5 border-b flex items-center gap-1.5 overflow-x-auto no-scrollbar relative ${
+                    isLight ? 'border-slate-200/80 bg-white/40' : 'border-white/[0.08] bg-black/20'
+                  }`}
+                  style={{ contain: 'layout style' }}
+                >
+                  {LEGAL_SECTIONS.map((doc) => {
+                    const isSelected = doc.id === activeDoc;
+                    return (
+                      <button
+                        key={doc.id}
+                        type="button"
+                        onClick={() => setActiveDoc(doc.id)}
+                        className={`relative px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                          isSelected
+                            ? 'text-white font-semibold'
+                            : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.06]'
+                        }`}
+                      >
+                        {isSelected && (
+                          <motion.span
+                            layout="position"
+                            layoutId="legalModalTabPill"
+                            transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                            className="absolute inset-0 rounded-lg bg-primary -z-0"
+                          />
+                        )}
+                        <span className="relative z-10">{doc.shortLabel}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </LayoutGroup>
 
               {/* Modal Scrollable Body */}
               <div className="p-6 overflow-y-auto space-y-5 text-xs sm:text-sm leading-relaxed">

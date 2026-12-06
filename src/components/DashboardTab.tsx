@@ -381,7 +381,7 @@ const DashboardTab = memo(function DashboardTab({
           isLight
             ? 'text-slate-900'
             : 'text-white'
-        } relative overflow-hidden backdrop-blur-2xl saturate-[175%]`}
+        } relative overflow-hidden backdrop-blur-md saturate-[145%]`}
         style={{
           boxShadow: isLight
             ? '0 22px 48px -14px rgba(79, 70, 229, 0.18), inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(148, 163, 184, 0.35)'

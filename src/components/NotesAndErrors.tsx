@@ -1,5 +1,5 @@
 import React, { useState, useMemo, memo, useCallback } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, LayoutGroup } from 'motion/react';
 import { Subject, ErrorBookItem, SpecialImportanceItem } from '../types';
 import PageTransition, { NOTES_SUBTAB_ORDER } from './PageTransition';
 import { 
@@ -173,37 +173,43 @@ const NotesAndErrors = memo(function NotesAndErrors({
       
       {/* Tab Switchers and Subject Filter */}
       <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between border-b border-border/60 pb-5">
-        <div className="flex max-w-full overflow-x-auto no-scrollbar glass-panel p-1 rounded-xl text-xs gap-1.5 self-start relative">
-          {[
-            { id: 'error' as const, label: 'Error Book (Mistakes Log)', icon: AlertCircle, iconColor: 'text-rose-500' },
-            { id: 'special' as const, label: 'Special Importance Book', icon: Star, iconColor: 'text-amber-500 fill-amber-500/10' },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <motion.button
-                key={tab.id}
-                whileTap={{ scale: 0.96 }}
-                onClick={() => handleSubTabChange(tab.id)}
-                className={`px-3.5 sm:px-4 py-2 rounded-lg font-semibold flex items-center gap-1.5 cursor-pointer relative select-none transition-colors duration-150 whitespace-nowrap shrink-0 ${
-                  isActive
-                    ? 'text-primary-foreground font-bold shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="notesSubTabIndicator"
-                    className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
-                    transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
-                  />
-                )}
-                <Icon className={`w-4 h-4 z-10 shrink-0 ${isActive ? 'text-white' : tab.iconColor}`} />
-                <span className="z-10">{tab.label}</span>
-              </motion.button>
-            );
-          })}
-        </div>
+        <LayoutGroup id="notes-subtab-bar">
+          <div
+            className="flex max-w-full overflow-x-auto no-scrollbar glass-panel p-1 rounded-xl text-xs gap-1.5 self-start relative"
+            style={{ contain: 'layout style' }}
+          >
+            {[
+              { id: 'error' as const, label: 'Error Book (Mistakes Log)', icon: AlertCircle, iconColor: 'text-rose-500' },
+              { id: 'special' as const, label: 'Special Importance Book', icon: Star, iconColor: 'text-amber-500 fill-amber-500/10' },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <motion.button
+                  key={tab.id}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => handleSubTabChange(tab.id)}
+                  className={`px-3.5 sm:px-4 py-2 rounded-lg font-semibold flex items-center gap-1.5 cursor-pointer relative select-none transition-colors duration-150 whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? 'text-primary-foreground font-bold shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.div
+                      layout="position"
+                      layoutId="notesSubTabIndicator"
+                      className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
+                      transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
+                    />
+                  )}
+                  <Icon className={`w-4 h-4 z-10 shrink-0 ${isActive ? 'text-white' : tab.iconColor}`} />
+                  <span className="z-10">{tab.label}</span>
+                </motion.button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
 
         {/* Filter bar */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
@@ -211,32 +217,38 @@ const NotesAndErrors = memo(function NotesAndErrors({
             <Filter className="w-3.5 h-3.5 text-indigo-500" /> Filter Subject:
           </span>
 
-          <div className="flex flex-wrap glass-panel rounded-xl p-1 text-xs gap-1 relative max-w-full overflow-x-auto no-scrollbar">
-            {(['all', 'physics', 'chemistry', 'math', 'general'] as const).map((sub) => {
-              const isSelected = subjectFilter === sub;
-              return (
-                <motion.button
-                  key={sub}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => setSubjectFilter(sub)}
-                  className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold capitalize cursor-pointer relative select-none transition-colors duration-150 whitespace-nowrap ${
-                    isSelected
-                      ? 'text-primary-foreground font-bold shadow-xs'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  {isSelected && (
-                    <motion.div
-                      layoutId="notesSubjectFilterIndicator"
-                      className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
-                      transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
-                    />
-                  )}
-                  <span className="z-10 relative">{sub === 'general' ? 'general / common' : sub}</span>
-                </motion.button>
-              );
-            })}
-          </div>
+          <LayoutGroup id="notes-subject-filter">
+            <div
+              className="flex flex-wrap glass-panel rounded-xl p-1 text-xs gap-1 relative max-w-full overflow-x-auto no-scrollbar"
+              style={{ contain: 'layout style' }}
+            >
+              {(['all', 'physics', 'chemistry', 'math', 'general'] as const).map((sub) => {
+                const isSelected = subjectFilter === sub;
+                return (
+                  <motion.button
+                    key={sub}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setSubjectFilter(sub)}
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold capitalize cursor-pointer relative select-none transition-colors duration-150 whitespace-nowrap ${
+                      isSelected
+                        ? 'text-primary-foreground font-bold shadow-xs'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.div
+                        layout="position"
+                        layoutId="notesSubjectFilterIndicator"
+                        className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
+                        transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
+                      />
+                    )}
+                    <span className="z-10 relative">{sub === 'general' ? 'general / common' : sub}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
         </div>
       </div>
 
@@ -463,32 +475,38 @@ const NotesAndErrors = memo(function NotesAndErrors({
                   <span className="text-muted-foreground font-semibold flex items-center gap-1">
                     <Filter className="w-3 h-3 text-rose-500" /> Difficulty:
                   </span>
-                  <div className="flex glass-panel rounded-xl p-1 gap-1 flex-wrap relative">
-                    {(['all', 'low', 'medium', 'high'] as const).map((level) => {
-                      const isSelected = difficultyFilter === level;
-                      return (
-                        <button
-                          key={level}
-                          type="button"
-                          onClick={() => setDifficultyFilter(level)}
-                          className={`px-2.5 py-1 rounded-lg font-bold text-[10px] uppercase cursor-pointer transition-colors relative select-none ${
-                            isSelected
-                              ? 'text-primary-foreground'
-                              : 'text-muted-foreground hover:text-foreground'
-                          }`}
-                        >
-                          {isSelected && (
-                            <motion.div
-                              layoutId="notesDifficultyFilterIndicator"
-                              className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_3px_10px_-2px_rgba(var(--glow-rgb),0.4),inset_0_1px_0_rgba(255,255,255,0.3)]"
-                              transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
-                            />
-                          )}
-                          <span className="relative z-10">{level}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <LayoutGroup id="notes-difficulty-filter">
+                    <div
+                      className="flex glass-panel rounded-xl p-1 gap-1 flex-wrap relative"
+                      style={{ contain: 'layout style' }}
+                    >
+                      {(['all', 'low', 'medium', 'high'] as const).map((level) => {
+                        const isSelected = difficultyFilter === level;
+                        return (
+                          <button
+                            key={level}
+                            type="button"
+                            onClick={() => setDifficultyFilter(level)}
+                            className={`px-2.5 py-1 rounded-lg font-bold text-[10px] uppercase cursor-pointer transition-colors relative select-none ${
+                              isSelected
+                                ? 'text-primary-foreground'
+                                : 'text-muted-foreground hover:text-foreground'
+                            }`}
+                          >
+                            {isSelected && (
+                              <motion.div
+                                layout="position"
+                                layoutId="notesDifficultyFilterIndicator"
+                                className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_3px_10px_-2px_rgba(var(--glow-rgb),0.4),inset_0_1px_0_rgba(255,255,255,0.3)]"
+                                transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
+                              />
+                            )}
+                            <span className="relative z-10">{level}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </LayoutGroup>
                 </div>
                 <div className="text-[10px] text-muted-foreground font-sans font-medium">
                   Showing <span className="font-numeric font-bold">{filteredErrors.length}</span> of <span className="font-numeric font-bold">{errorItems.length}</span> logged traps
@@ -501,47 +519,54 @@ const NotesAndErrors = memo(function NotesAndErrors({
                   <span className="text-muted-foreground font-semibold flex items-center gap-1 shrink-0">
                     <Filter className="w-3 h-3 text-indigo-500" /> Weakness Label:
                   </span>
-                  <div className="flex flex-wrap gap-1 items-center relative">
-                    <button
-                      type="button"
-                      onClick={() => setTagFilter('all')}
-                      className={`px-2.5 py-1 rounded-lg font-bold text-[10px] cursor-pointer transition-colors relative ${
-                        tagFilter === 'all'
-                          ? 'text-white'
-                          : 'bg-accent/10 border border-border/40 text-muted-foreground hover:text-indigo-400 hover:bg-accent/25'
-                      }`}
+                  <LayoutGroup id="notes-tag-filter">
+                    <div
+                      className="flex flex-wrap gap-1 items-center relative"
+                      style={{ contain: 'layout style' }}
                     >
-                      {tagFilter === 'all' && (
-                        <motion.div
-                          layoutId="notesTagFilterIndicator"
-                          className="absolute inset-0 bg-indigo-600 rounded-lg -z-0 shadow-xs"
-                          transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
-                        />
-                      )}
-                      <span className="relative z-10">All Labels</span>
-                    </button>
-                    {allExistingTags.map((tag) => (
                       <button
-                        key={tag}
                         type="button"
-                        onClick={() => setTagFilter(tag)}
+                        onClick={() => setTagFilter('all')}
                         className={`px-2.5 py-1 rounded-lg font-bold text-[10px] cursor-pointer transition-colors relative ${
-                          tagFilter === tag
+                          tagFilter === 'all'
                             ? 'text-white'
                             : 'bg-accent/10 border border-border/40 text-muted-foreground hover:text-indigo-400 hover:bg-accent/25'
                         }`}
                       >
-                        {tagFilter === tag && (
+                        {tagFilter === 'all' && (
                           <motion.div
+                            layout="position"
                             layoutId="notesTagFilterIndicator"
                             className="absolute inset-0 bg-indigo-600 rounded-lg -z-0 shadow-xs"
                             transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
                           />
                         )}
-                        <span className="relative z-10">#{tag}</span>
+                        <span className="relative z-10">All Labels</span>
                       </button>
-                    ))}
-                  </div>
+                      {allExistingTags.map((tag) => (
+                        <button
+                          key={tag}
+                          type="button"
+                          onClick={() => setTagFilter(tag)}
+                          className={`px-2.5 py-1 rounded-lg font-bold text-[10px] cursor-pointer transition-colors relative ${
+                            tagFilter === tag
+                              ? 'text-white'
+                              : 'bg-accent/10 border border-border/40 text-muted-foreground hover:text-indigo-400 hover:bg-accent/25'
+                          }`}
+                        >
+                          {tagFilter === tag && (
+                            <motion.div
+                              layout="position"
+                              layoutId="notesTagFilterIndicator"
+                              className="absolute inset-0 bg-indigo-600 rounded-lg -z-0 shadow-xs"
+                              transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
+                            />
+                          )}
+                          <span className="relative z-10">#{tag}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </LayoutGroup>
                 </div>
               )}
             </div>

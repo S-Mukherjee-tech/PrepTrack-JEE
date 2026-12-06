@@ -60,8 +60,19 @@ export class PrepTrackDB {
     if (this.db) return this.db;
 
     return new Promise((resolve, reject) => {
+      let settled = false;
+      const timeoutId = window.setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        console.warn('IndexedDB open timed out, falling back to localStorage');
+        this.isFallback = true;
+        reject('IndexedDB open timeout');
+      }, 1800);
+
       try {
         if (!window.indexedDB) {
+          window.clearTimeout(timeoutId);
+          settled = true;
           this.isFallback = true;
           reject('IndexedDB not supported');
           return;
@@ -69,12 +80,27 @@ export class PrepTrackDB {
         const request = indexedDB.open(DB_NAME, DB_VERSION);
 
         request.onerror = (event) => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timeoutId);
           console.warn('IndexedDB opened with error, falling back to localStorage:', event);
           this.isFallback = true;
           reject('Could not open IndexedDB');
         };
 
+        request.onblocked = () => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timeoutId);
+          console.warn('IndexedDB open blocked, falling back to localStorage');
+          this.isFallback = true;
+          reject('IndexedDB blocked');
+        };
+
         request.onsuccess = (event) => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timeoutId);
           this.db = (event.target as IDBOpenDBRequest).result;
           resolve(this.db);
         };

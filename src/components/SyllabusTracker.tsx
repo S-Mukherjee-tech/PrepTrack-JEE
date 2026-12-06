@@ -1,5 +1,5 @@
 import { useState, useMemo, memo } from 'react';
-import { motion } from 'motion/react';
+import { motion, LayoutGroup } from 'motion/react';
 import { Chapter, Subject } from '../types';
 import { CLASS_11_SYLLABUS, CLASS_12_SYLLABUS } from '../data/syllabus';
 import AnimatedCounter from './AnimatedCounter';
@@ -215,60 +215,66 @@ const SyllabusTracker = memo(function SyllabusTracker({ completions, onToggleCha
           </div>
 
           {/* Class Filter */}
-          <div className="flex glass-panel rounded-xl p-1 text-xs gap-1 relative">
-            {(['all', '11', '12'] as const).map((cl) => {
-              const isSelected = activeClass === cl;
-              return (
-                <motion.button
-                  key={cl}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => setActiveClass(cl)}
-                  className={`px-3 py-1.5 rounded-lg font-semibold capitalize cursor-pointer relative select-none transition-colors duration-150 ${
-                    isSelected
-                      ? 'text-primary-foreground font-bold shadow-xs'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  {isSelected && (
-                    <motion.div
-                      layoutId="syllabusClassPill"
-                      className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
-                      transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
-                    />
-                  )}
-                  <span className="z-10 relative">{cl === 'all' ? 'All Classes' : `Class ${cl}`}</span>
-                </motion.button>
-              );
-            })}
-          </div>
+          <LayoutGroup id="syllabus-class-filter">
+            <div className="flex glass-panel rounded-xl p-1 text-xs gap-1 relative" style={{ contain: 'layout style' }}>
+              {(['all', '11', '12'] as const).map((cl) => {
+                const isSelected = activeClass === cl;
+                return (
+                  <motion.button
+                    key={cl}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setActiveClass(cl)}
+                    className={`px-3 py-1.5 rounded-lg font-semibold capitalize cursor-pointer relative select-none transition-colors duration-150 ${
+                      isSelected
+                        ? 'text-primary-foreground font-bold shadow-xs'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.div
+                        layout="position"
+                        layoutId="syllabusClassPill"
+                        className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
+                        transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
+                      />
+                    )}
+                    <span className="z-10 relative">{cl === 'all' ? 'All Classes' : `Class ${cl}`}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
 
           {/* Subject Filter */}
-          <div className="flex glass-panel rounded-xl p-1 text-xs gap-1 relative">
-            {(['all', 'physics', 'chemistry', 'math'] as const).map((sub) => {
-              const isSelected = activeSubject === sub;
-              return (
-                <motion.button
-                  key={sub}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => setActiveSubject(sub)}
-                  className={`px-3 py-1.5 rounded-lg font-semibold capitalize cursor-pointer relative select-none transition-colors duration-150 ${
-                    isSelected
-                      ? 'text-primary-foreground font-bold shadow-xs'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  {isSelected && (
-                    <motion.div
-                      layoutId="syllabusSubjectPill"
-                      className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
-                      transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
-                    />
-                  )}
-                  <span className="z-10 relative">{sub}</span>
-                </motion.button>
-              );
-            })}
-          </div>
+          <LayoutGroup id="syllabus-subject-filter">
+            <div className="flex glass-panel rounded-xl p-1 text-xs gap-1 relative" style={{ contain: 'layout style' }}>
+              {(['all', 'physics', 'chemistry', 'math'] as const).map((sub) => {
+                const isSelected = activeSubject === sub;
+                return (
+                  <motion.button
+                    key={sub}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setActiveSubject(sub)}
+                    className={`px-3 py-1.5 rounded-lg font-semibold capitalize cursor-pointer relative select-none transition-colors duration-150 ${
+                      isSelected
+                        ? 'text-primary-foreground font-bold shadow-xs'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.div
+                        layout="position"
+                        layoutId="syllabusSubjectPill"
+                        className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
+                        transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
+                      />
+                    )}
+                    <span className="z-10 relative">{sub}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
 
           {/* High Yield Filter */}
           <motion.button

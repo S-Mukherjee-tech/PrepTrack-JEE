@@ -1,5 +1,5 @@
 import React, { useState, useMemo, memo, useCallback } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, LayoutGroup } from 'motion/react';
 import { validateNumber, validateString, validateDate } from '../utils/validators';
 import PageTransition, { MOCK_SUBTAB_ORDER } from './PageTransition';
 import { 
@@ -460,56 +460,62 @@ const MockTestTracker = memo(function MockTestTracker({
         </div>
 
         {/* Dynamic sub-tab switcher */}
-        <div className="flex glass-panel p-1.5 rounded-2xl self-start lg:self-center gap-1.5 relative max-w-full overflow-x-auto no-scrollbar">
-          {[
-            { id: 'log' as const, label: 'Log Score', icon: Plus },
-            { id: 'analytics' as const, label: 'Interactive Trend', icon: BarChart2, ping: mockTests.length > 0 },
-            { id: 'history' as const, label: `Test History (${mockTests.length})`, icon: BookOpen },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeSubTab === tab.id;
-            return (
-              <motion.button
-                key={tab.id}
-                whileTap={{ scale: 0.96 }}
-                onClick={() => handleSubTabChange(tab.id)}
-                className={`flex items-center gap-2 px-4 py-2 text-xs rounded-xl cursor-pointer relative select-none transition-colors duration-150 ${
-                  isActive
-                    ? theme === 'cyber' || theme === 'slate'
-                      ? 'text-slate-950 font-extrabold shadow-xs'
-                      : 'text-white font-bold shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="activeMockSubTabPill"
-                    className={`absolute inset-0 rounded-xl -z-0 ${activeTabAccent}`}
-                    transition={{ type: 'spring', stiffness: 480, damping: 34, mass: 0.6 }}
-                  />
-                )}
-                <Icon className={`w-3.5 h-3.5 z-10 shrink-0 ${isActive && (theme === 'cyber' || theme === 'slate') ? 'text-slate-950' : ''}`} />
-                <span className={`z-10 ${isActive && (theme === 'cyber' || theme === 'slate') ? 'text-slate-950 font-extrabold' : ''}`}>{tab.label}</span>
-                {tab.ping && (
-                  <span className="absolute -top-1 -right-1 flex h-2 w-2 z-20">
-                    <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                      theme === 'cyber' ? 'bg-emerald-400' :
-                      theme === 'light' ? 'bg-indigo-500' :
-                      theme === 'slate' ? 'bg-cyan-400' :
-                      'bg-indigo-400'
-                    }`}></span>
-                    <span className={`relative inline-flex rounded-full h-2 w-2 ${
-                      theme === 'cyber' ? 'bg-emerald-500' :
-                      theme === 'light' ? 'bg-indigo-600' :
-                      theme === 'slate' ? 'bg-cyan-500' :
-                      'bg-indigo-500'
-                    }`}></span>
-                  </span>
-                )}
-              </motion.button>
-            );
-          })}
-        </div>
+        <LayoutGroup id="mock-subtab-bar">
+          <div
+            className="flex glass-panel p-1.5 rounded-2xl self-start lg:self-center gap-1.5 relative max-w-full overflow-x-auto no-scrollbar"
+            style={{ contain: 'layout style' }}
+          >
+            {[
+              { id: 'log' as const, label: 'Log Score', icon: Plus },
+              { id: 'analytics' as const, label: 'Interactive Trend', icon: BarChart2, ping: mockTests.length > 0 },
+              { id: 'history' as const, label: `Test History (${mockTests.length})`, icon: BookOpen },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeSubTab === tab.id;
+              return (
+                <motion.button
+                  key={tab.id}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => handleSubTabChange(tab.id)}
+                  className={`flex items-center gap-2 px-4 py-2 text-xs rounded-xl cursor-pointer relative select-none transition-colors duration-150 ${
+                    isActive
+                      ? theme === 'cyber' || theme === 'slate'
+                        ? 'text-slate-950 font-extrabold shadow-xs'
+                        : 'text-white font-bold shadow-xs'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.div
+                      layout="position"
+                      layoutId="activeMockSubTabPill"
+                      className={`absolute inset-0 rounded-xl -z-0 ${activeTabAccent}`}
+                      transition={{ type: 'spring', stiffness: 480, damping: 34, mass: 0.6 }}
+                    />
+                  )}
+                  <Icon className={`w-3.5 h-3.5 z-10 shrink-0 ${isActive && (theme === 'cyber' || theme === 'slate') ? 'text-slate-950' : ''}`} />
+                  <span className={`z-10 ${isActive && (theme === 'cyber' || theme === 'slate') ? 'text-slate-950 font-extrabold' : ''}`}>{tab.label}</span>
+                  {tab.ping && (
+                    <span className="absolute -top-1 -right-1 flex h-2 w-2 z-20">
+                      <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                        theme === 'cyber' ? 'bg-emerald-400' :
+                        theme === 'light' ? 'bg-indigo-500' :
+                        theme === 'slate' ? 'bg-cyan-400' :
+                        'bg-indigo-400'
+                      }`}></span>
+                      <span className={`relative inline-flex rounded-full h-2 w-2 ${
+                        theme === 'cyber' ? 'bg-emerald-500' :
+                        theme === 'light' ? 'bg-indigo-600' :
+                        theme === 'slate' ? 'bg-cyan-500' :
+                        'bg-indigo-500'
+                      }`}></span>
+                    </span>
+                  )}
+                </motion.button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
       </div>
 
       {/* RENDER SELECTED TAB CONTROLLER */}
@@ -538,38 +544,41 @@ const MockTestTracker = memo(function MockTestTracker({
 
               <div className="space-y-2">
                 <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">Pattern</label>
-                <div className="flex glass-panel p-1 rounded-xl gap-1.5 relative">
-                  {([
-                    { id: 'JEE Main' as const, label: 'JEE Main (300M)' },
-                    { id: 'JEE Advanced' as const, label: 'JEE Advanced' },
-                  ]).map((opt) => {
-                    const isSelected = pattern === opt.id;
-                    return (
-                      <motion.button
-                        key={opt.id}
-                        type="button"
-                        whileTap={{ scale: 0.96 }}
-                        onClick={() => handleFullMarksPreset(opt.id)}
-                        className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer relative select-none ${
-                          isSelected
-                            ? theme === 'cyber' || theme === 'slate'
-                              ? 'text-slate-950 font-extrabold'
-                              : 'text-white font-bold'
-                            : 'text-muted-foreground hover:text-foreground'
-                        }`}
-                      >
-                        {isSelected && (
-                          <motion.div
-                            layoutId="mockPatternPill"
-                            className={`absolute inset-0 rounded-lg -z-0 ${activeTabAccent}`}
-                            transition={{ type: 'spring', stiffness: 480, damping: 34, mass: 0.6 }}
-                          />
-                        )}
-                        <span className="relative z-10">{opt.label}</span>
-                      </motion.button>
-                    );
-                  })}
-                </div>
+                <LayoutGroup id="mock-pattern-selector">
+                  <div className="flex glass-panel p-1 rounded-xl gap-1.5 relative" style={{ contain: 'layout style' }}>
+                    {([
+                      { id: 'JEE Main' as const, label: 'JEE Main (300M)' },
+                      { id: 'JEE Advanced' as const, label: 'JEE Advanced' },
+                    ]).map((opt) => {
+                      const isSelected = pattern === opt.id;
+                      return (
+                        <motion.button
+                          key={opt.id}
+                          type="button"
+                          whileTap={{ scale: 0.96 }}
+                          onClick={() => handleFullMarksPreset(opt.id)}
+                          className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer relative select-none ${
+                            isSelected
+                              ? theme === 'cyber' || theme === 'slate'
+                                ? 'text-slate-950 font-extrabold'
+                                : 'text-white font-bold'
+                              : 'text-muted-foreground hover:text-foreground'
+                          }`}
+                        >
+                          {isSelected && (
+                            <motion.div
+                              layout="position"
+                              layoutId="mockPatternPill"
+                              className={`absolute inset-0 rounded-lg -z-0 ${activeTabAccent}`}
+                              transition={{ type: 'spring', stiffness: 480, damping: 34, mass: 0.6 }}
+                            />
+                          )}
+                          <span className="relative z-10">{opt.label}</span>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                </LayoutGroup>
               </div>
 
               <div className="space-y-2">
@@ -883,67 +892,79 @@ const MockTestTracker = memo(function MockTestTracker({
                   
                   <div className="flex flex-wrap items-center gap-2.5">
                     {/* Pattern filter */}
-                    <div className="flex items-center gap-1 glass-panel p-1 rounded-xl max-w-full overflow-x-auto no-scrollbar relative">
-                      {(['all', 'JEE Main', 'JEE Advanced'] as const).map((pat) => {
-                        const isSelected = chartFilter === pat;
-                        return (
-                          <button
-                            key={pat}
-                            onClick={() => setChartFilter(pat)}
-                            className={`px-3 py-1 text-[10px] rounded-lg transition-colors cursor-pointer font-sans relative whitespace-nowrap select-none ${
-                              isSelected
-                                ? theme === 'cyber' || theme === 'slate'
-                                  ? 'text-slate-950 font-extrabold'
-                                  : 'text-white font-bold'
-                                : 'text-muted-foreground hover:text-foreground'
-                            }`}
-                          >
-                            {isSelected && (
-                              <motion.div
-                                layoutId="mockChartPatternPill"
-                                className={`absolute inset-0 rounded-lg -z-0 ${activeTabAccent}`}
-                                transition={{ type: 'spring', stiffness: 480, damping: 34, mass: 0.6 }}
-                              />
-                            )}
-                            <span className="relative z-10">{pat}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <LayoutGroup id="mock-chart-pattern">
+                      <div
+                        className="flex items-center gap-1 glass-panel p-1 rounded-xl max-w-full overflow-x-auto no-scrollbar relative"
+                        style={{ contain: 'layout style' }}
+                      >
+                        {(['all', 'JEE Main', 'JEE Advanced'] as const).map((pat) => {
+                          const isSelected = chartFilter === pat;
+                          return (
+                            <button
+                              key={pat}
+                              onClick={() => setChartFilter(pat)}
+                              className={`px-3 py-1 text-[10px] rounded-lg transition-colors cursor-pointer font-sans relative whitespace-nowrap select-none ${
+                                isSelected
+                                  ? theme === 'cyber' || theme === 'slate'
+                                    ? 'text-slate-950 font-extrabold'
+                                    : 'text-white font-bold'
+                                  : 'text-muted-foreground hover:text-foreground'
+                              }`}
+                            >
+                              {isSelected && (
+                                <motion.div
+                                  layout="position"
+                                  layoutId="mockChartPatternPill"
+                                  className={`absolute inset-0 rounded-lg -z-0 ${activeTabAccent}`}
+                                  transition={{ type: 'spring', stiffness: 480, damping: 34, mass: 0.6 }}
+                                />
+                              )}
+                              <span className="relative z-10">{pat}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </LayoutGroup>
 
                     {/* Subject/Metrics filter */}
-                    <div className="flex items-center gap-1 glass-panel p-1 rounded-xl max-w-full overflow-x-auto no-scrollbar relative">
-                      {[
-                        { id: 'total', label: 'Total Scored' },
-                        { id: 'physics', label: 'Physics' },
-                        { id: 'chemistry', label: 'Chemistry' },
-                        { id: 'math', label: 'Maths' }
-                      ].map((sub) => {
-                        const isSelected = chartSubjectFilter === sub.id;
-                        return (
-                          <button
-                            key={sub.id}
-                            onClick={() => setChartSubjectFilter(sub.id as any)}
-                            className={`px-3 py-1 text-[10px] rounded-lg transition-colors cursor-pointer font-sans relative whitespace-nowrap select-none ${
-                              isSelected
-                                ? theme === 'cyber' || theme === 'slate'
-                                  ? 'text-slate-950 font-extrabold'
-                                  : 'text-white font-bold'
-                                : 'text-muted-foreground hover:text-foreground'
-                            }`}
-                          >
-                            {isSelected && (
-                              <motion.div
-                                layoutId="mockChartSubjectPill"
-                                className={`absolute inset-0 rounded-lg -z-0 ${activeTabAccent}`}
-                                transition={{ type: 'spring', stiffness: 480, damping: 34, mass: 0.6 }}
-                              />
-                            )}
-                            <span className="relative z-10">{sub.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <LayoutGroup id="mock-chart-subject">
+                      <div
+                        className="flex items-center gap-1 glass-panel p-1 rounded-xl max-w-full overflow-x-auto no-scrollbar relative"
+                        style={{ contain: 'layout style' }}
+                      >
+                        {[
+                          { id: 'total', label: 'Total Scored' },
+                          { id: 'physics', label: 'Physics' },
+                          { id: 'chemistry', label: 'Chemistry' },
+                          { id: 'math', label: 'Maths' }
+                        ].map((sub) => {
+                          const isSelected = chartSubjectFilter === sub.id;
+                          return (
+                            <button
+                              key={sub.id}
+                              onClick={() => setChartSubjectFilter(sub.id as any)}
+                              className={`px-3 py-1 text-[10px] rounded-lg transition-colors cursor-pointer font-sans relative whitespace-nowrap select-none ${
+                                isSelected
+                                  ? theme === 'cyber' || theme === 'slate'
+                                    ? 'text-slate-950 font-extrabold'
+                                    : 'text-white font-bold'
+                                  : 'text-muted-foreground hover:text-foreground'
+                              }`}
+                            >
+                              {isSelected && (
+                                <motion.div
+                                  layout="position"
+                                  layoutId="mockChartSubjectPill"
+                                  className={`absolute inset-0 rounded-lg -z-0 ${activeTabAccent}`}
+                                  transition={{ type: 'spring', stiffness: 480, damping: 34, mass: 0.6 }}
+                                />
+                              )}
+                              <span className="relative z-10">{sub.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </LayoutGroup>
                   </div>
                 </div>
 

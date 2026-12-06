@@ -55,7 +55,7 @@ function ToastCard({ toast, onClose, theme }: ToastCardProps) {
 
   return (
     <motion.div
-      layout
+      layout="position"
       initial={{ opacity: 0, y: 20, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.94, x: 40 }}
@@ -100,10 +100,10 @@ function ToastCard({ toast, onClose, theme }: ToastCardProps) {
       {/* Toast timer progress bar */}
       <div className="absolute bottom-0 left-0 w-full h-[3px] bg-accent/15">
         <motion.div
-          initial={{ width: '100%' }}
-          animate={{ width: '0%' }}
+          initial={{ scaleX: 1 }}
+          animate={{ scaleX: 0 }}
           transition={{ duration: 6, ease: 'linear' }}
-          className={`h-full ${progressBarTheme}`}
+          className={`h-full w-full origin-left ${progressBarTheme}`}
         />
       </div>
     </motion.div>

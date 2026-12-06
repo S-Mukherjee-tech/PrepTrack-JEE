@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo, memo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, LayoutGroup } from 'motion/react';
 import { StudySession, StudyMode, UserSettings } from '../types';
 import { Play, Pause, Square, RotateCcw, Timer, Award, Coffee, BookOpen, AlertCircle, Volume2, VolumeX } from 'lucide-react';
 import { secureStorage } from '../utils/security';
@@ -636,53 +636,56 @@ const TimerSection = memo(function TimerSection({ settings, onSaveSession, curre
 
       {/* Control panel and customization options */}
       <div className="flex-1 w-full space-y-5 relative z-10">
-        <div className="grid grid-cols-3 gap-2 p-1.5 rounded-2xl glass-panel">
-          {(['normal', 'pomodoro', 'test'] as StudyMode[]).map((m) => {
-            const isActiveMode = mode === m;
-            return (
-              <motion.button
-                key={m}
-                disabled={isRunning}
-                whileHover={isRunning ? undefined : { y: -1.5 }}
-                whileTap={isRunning ? undefined : { scale: 0.96 }}
-                transition={{ type: 'spring', stiffness: 520, damping: 28 }}
-                onClick={() => {
-                  setMode(m);
-                  setTimeElapsed(0);
-                  setPomodoroStage('work');
-                }}
-                className={`py-3 px-3 squircle-card-sm text-xs font-bold capitalize border cursor-pointer flex flex-col items-center gap-1 relative select-none transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed ${
-                  isActiveMode
-                    ? 'border-transparent text-white'
-                    : isThemeLight
-                    ? 'bg-slate-100/90 border-slate-200 text-slate-700 hover:text-indigo-700 hover:bg-indigo-50/90 hover:border-indigo-300'
-                    : 'bg-white/[0.03] border-white/[0.06] text-muted-foreground hover:text-foreground hover:bg-white/[0.08]'
-                }`}
-              >
-                {isActiveMode && (
-                  <motion.div
-                    layoutId="timerModePill"
-                    transition={{ type: 'spring', stiffness: 460, damping: 32, mass: 0.7 }}
-                    className={`absolute inset-0 squircle-card-sm -z-0 ${
-                      isThemeCyber ? 'bg-gradient-to-r from-emerald-500 to-teal-500' :
-                      isThemeLight ? 'bg-gradient-to-r from-indigo-600 to-violet-600' :
-                      isThemeSlate ? 'bg-gradient-to-r from-cyan-500 to-sky-500' :
-                      'bg-gradient-to-r from-indigo-500 to-purple-500'
-                    }`}
-                    style={{
-                      boxShadow: `0 6px 20px -2px rgba(${dialGlowRgb}, 0.55), 0 0 18px 0 rgba(${dialGlowRgb}, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35)`
-                    }}
-                  />
-                )}
-                <span className="font-sans relative z-10">
-                  {m === 'normal' && 'Normal Study'}
-                  {m === 'pomodoro' && 'Pomodoro'}
-                  {m === 'test' && 'JEE Test (3h)'}
-                </span>
-              </motion.button>
-            );
-          })}
-        </div>
+        <LayoutGroup id="timer-mode-group">
+          <div className="grid grid-cols-3 gap-2 p-1.5 rounded-2xl glass-panel relative" style={{ contain: 'layout style' }}>
+            {(['normal', 'pomodoro', 'test'] as StudyMode[]).map((m) => {
+              const isActiveMode = mode === m;
+              return (
+                <motion.button
+                  key={m}
+                  disabled={isRunning}
+                  whileHover={isRunning ? undefined : { y: -1.5 }}
+                  whileTap={isRunning ? undefined : { scale: 0.96 }}
+                  transition={{ type: 'spring', stiffness: 520, damping: 28 }}
+                  onClick={() => {
+                    setMode(m);
+                    setTimeElapsed(0);
+                    setPomodoroStage('work');
+                  }}
+                  className={`py-3 px-3 squircle-card-sm text-xs font-bold capitalize border cursor-pointer flex flex-col items-center gap-1 relative select-none transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed ${
+                    isActiveMode
+                      ? 'border-transparent text-white'
+                      : isThemeLight
+                      ? 'bg-slate-100/90 border-slate-200 text-slate-700 hover:text-indigo-700 hover:bg-indigo-50/90 hover:border-indigo-300'
+                      : 'bg-white/[0.03] border-white/[0.06] text-muted-foreground hover:text-foreground hover:bg-white/[0.08]'
+                  }`}
+                >
+                  {isActiveMode && (
+                    <motion.div
+                      layout="position"
+                      layoutId="timerModePill"
+                      transition={{ type: 'spring', stiffness: 460, damping: 32, mass: 0.7 }}
+                      className={`absolute inset-0 squircle-card-sm -z-0 ${
+                        isThemeCyber ? 'bg-gradient-to-r from-emerald-500 to-teal-500' :
+                        isThemeLight ? 'bg-gradient-to-r from-indigo-600 to-violet-600' :
+                        isThemeSlate ? 'bg-gradient-to-r from-cyan-500 to-sky-500' :
+                        'bg-gradient-to-r from-indigo-500 to-purple-500'
+                      }`}
+                      style={{
+                        boxShadow: `0 6px 20px -2px rgba(${dialGlowRgb}, 0.55), 0 0 18px 0 rgba(${dialGlowRgb}, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35)`
+                      }}
+                    />
+                  )}
+                  <span className="font-sans relative z-10">
+                    {m === 'normal' && 'Normal Study'}
+                    {m === 'pomodoro' && 'Pomodoro'}
+                    {m === 'test' && 'JEE Test (3h)'}
+                  </span>
+                </motion.button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
 
         {/* Audible notification options */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 glass-panel p-3.5 rounded-2xl animate-fade-in">
@@ -789,17 +792,7 @@ const TimerSection = memo(function TimerSection({ settings, onSaveSession, curre
             <motion.button
               whileHover={{ scale: 1.018, y: -2 }}
               whileTap={{ scale: 0.96 }}
-              animate={{
-                backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
-              }}
-              transition={{
-                scale: { type: 'spring', stiffness: 460, damping: 24 },
-                y: { type: 'spring', stiffness: 460, damping: 24 },
-                backgroundPosition: { duration: 5, repeat: Infinity, ease: 'linear' },
-              }}
-              style={{
-                backgroundSize: "200% 200%",
-              }}
+              transition={{ type: 'spring', stiffness: 460, damping: 24 }}
               onClick={handleStart}
               className={`cta-radiant flex-1 min-w-[140px] font-extrabold text-sm py-4 px-6 rounded-2xl flex items-center justify-center gap-2.5 cursor-pointer text-white select-none ${
                 isThemeCyber ? 'bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600' :

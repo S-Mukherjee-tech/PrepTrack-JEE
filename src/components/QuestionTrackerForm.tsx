@@ -1,5 +1,5 @@
 import { useState, useEffect, memo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, LayoutGroup } from 'motion/react';
 import { DailyQuestions } from '../types';
 import { Calendar, Save, CheckCircle2, Atom, FlaskConical, Binary } from 'lucide-react';
 import { validateNumber, validateDate } from '../utils/validators';
@@ -147,58 +147,62 @@ const QuestionTrackerForm = memo(function QuestionTrackerForm({ questionsList, o
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Quick Date Shortcuts */}
-          <div className="flex items-center gap-1 glass-panel p-1 rounded-xl text-xs relative">
-            {(() => {
-              const todayStr = getTodayStr();
-              const y = new Date();
-              y.setDate(y.getDate() - 1);
-              const yesterdayStr = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
-              
-              return (
-                <>
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => setSelectedDate(todayStr)}
-                    className={`px-2.5 py-1 rounded-lg font-semibold relative select-none cursor-pointer transition-colors duration-150 ${
-                      selectedDate === todayStr
-                        ? 'text-primary-foreground font-bold shadow-xs'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    {selectedDate === todayStr && (
-                      <motion.div
-                        layoutId="questionDateShortcutPill"
-                        className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
-                        transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
-                      />
-                    )}
-                    <span className="z-10 relative">Today</span>
-                  </motion.button>
+          <LayoutGroup id="question-date-shortcuts">
+            <div className="flex items-center gap-1 glass-panel p-1 rounded-xl text-xs relative" style={{ contain: 'layout style' }}>
+              {(() => {
+                const todayStr = getTodayStr();
+                const y = new Date();
+                y.setDate(y.getDate() - 1);
+                const yesterdayStr = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+                
+                return (
+                  <>
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => setSelectedDate(todayStr)}
+                      className={`px-2.5 py-1 rounded-lg font-semibold relative select-none cursor-pointer transition-colors duration-150 ${
+                        selectedDate === todayStr
+                          ? 'text-primary-foreground font-bold shadow-xs'
+                          : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {selectedDate === todayStr && (
+                        <motion.div
+                          layout="position"
+                          layoutId="questionDateShortcutPill"
+                          className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
+                          transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
+                        />
+                      )}
+                      <span className="z-10 relative">Today</span>
+                    </motion.button>
 
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => setSelectedDate(yesterdayStr)}
-                    className={`px-2.5 py-1 rounded-lg font-semibold relative select-none cursor-pointer transition-colors duration-150 ${
-                      selectedDate === yesterdayStr
-                        ? 'text-primary-foreground font-bold shadow-xs'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    {selectedDate === yesterdayStr && (
-                      <motion.div
-                        layoutId="questionDateShortcutPill"
-                        className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
-                        transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
-                      />
-                    )}
-                    <span className="z-10 relative">Yesterday</span>
-                  </motion.button>
-                </>
-              );
-            })()}
-          </div>
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => setSelectedDate(yesterdayStr)}
+                      className={`px-2.5 py-1 rounded-lg font-semibold relative select-none cursor-pointer transition-colors duration-150 ${
+                        selectedDate === yesterdayStr
+                          ? 'text-primary-foreground font-bold shadow-xs'
+                          : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {selectedDate === yesterdayStr && (
+                        <motion.div
+                          layout="position"
+                          layoutId="questionDateShortcutPill"
+                          className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
+                          transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
+                        />
+                      )}
+                      <span className="z-10 relative">Yesterday</span>
+                    </motion.button>
+                  </>
+                );
+              })()}
+            </div>
+          </LayoutGroup>
 
           <div className="flex items-center gap-2 glass-panel px-3 py-1.5 rounded-xl">
             <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />

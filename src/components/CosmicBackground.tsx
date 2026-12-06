@@ -47,7 +47,7 @@ export const CosmicBackground = memo(function CosmicBackground({ theme = 'glass'
       : ['#475569', '#64748b', '#4338ca', '#6366f1'];
 
     const isMobile = width < 768;
-    const starCount = isMobile ? 70 : 140;
+    const starCount = isMobile ? 60 : 100;
 
     // Pre-bake a soft glow sprite once so we never call createRadialGradient inside the animation loop
     const glowSpriteSize = 32;
@@ -120,14 +120,29 @@ export const CosmicBackground = memo(function CosmicBackground({ theme = 'glass'
       document.addEventListener('mouseleave', handleMouseLeave, { passive: true });
     }
 
-    // Cap gentle starfield twinkle at ~24 FPS so scrolling & UI clicks always get full 120Hz headroom
-    const FRAME_INTERVAL = 1000 / 24;
+    let isScrolling = false;
+    let scrollIdleTimeout: ReturnType<typeof setTimeout> | null = null;
+    const handleScrollPause = () => {
+      isScrolling = true;
+      if (scrollIdleTimeout) clearTimeout(scrollIdleTimeout);
+      scrollIdleTimeout = setTimeout(() => {
+        isScrolling = false;
+      }, 130);
+    };
+    window.addEventListener('scroll', handleScrollPause, { passive: true });
+
+    // Calm 12 FPS twinkle & pause during active scroll so UI scrolling and clicks get 100% 120Hz GPU headroom
+    const FRAME_INTERVAL = 1000 / 12;
     let lastDrawTime = 0;
 
     const renderFrame = (time: number) => {
       animationFrameId = requestAnimationFrame(renderFrame);
 
       if (prefersReducedMotion && lastDrawTime !== 0) {
+        return;
+      }
+
+      if (isScrolling && lastDrawTime !== 0) {
         return;
       }
 
@@ -228,6 +243,8 @@ export const CosmicBackground = memo(function CosmicBackground({ theme = 'glass'
     return () => {
       cancelAnimationFrame(animationFrameId);
       if (resizeTimeout) clearTimeout(resizeTimeout);
+      if (scrollIdleTimeout) clearTimeout(scrollIdleTimeout);
+      window.removeEventListener('scroll', handleScrollPause);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseleave', handleMouseLeave);
@@ -259,7 +276,7 @@ export const CosmicBackground = memo(function CosmicBackground({ theme = 'glass'
       {isDark ? (
         <>
           <div
-            className="absolute inset-0 pointer-events-none animate-ambient-breathe"
+            className="absolute inset-0 pointer-events-none"
             style={{
               background: isCyber
                 ? 'radial-gradient(ellipse 62% 48% at 24% 12%, rgba(16, 185, 129, 0.2) 0%, rgba(6, 95, 70, 0.08) 45%, transparent 74%), radial-gradient(ellipse 52% 44% at 84% 40%, rgba(20, 184, 166, 0.16) 0%, transparent 70%), radial-gradient(ellipse 50% 42% at 14% 82%, rgba(52, 211, 153, 0.13) 0%, transparent 70%)'

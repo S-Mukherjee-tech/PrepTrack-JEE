@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, LayoutGroup } from 'motion/react';
 import { Star, MessageSquare, AlertCircle, Sparkles, Send, Check } from 'lucide-react';
 import { FeedbackItem } from '../types';
 
@@ -110,38 +110,41 @@ export default function FeedbackModal({ onSubmitFeedback }: FeedbackModalProps) 
             {/* Categories with spring pill */}
             <div>
               <label className="block text-xs font-semibold text-muted-foreground mb-1.5 font-sans">Feedback Category</label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {[
-                  { id: 'bug', label: 'Bug Issue', icon: AlertCircle, color: 'text-rose-500' },
-                  { id: 'performance', label: 'Performance', icon: Sparkles, color: 'text-amber-500' },
-                  { id: 'feature', label: 'Suggest Feature', icon: MessageSquare, color: 'text-indigo-400' },
-                  { id: 'other', label: 'Others', icon: MessageSquare, color: 'text-muted-foreground' },
-                ].map((cat) => {
-                  const isCatActive = category === cat.id;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => setCategory(cat.id as any)}
-                      className={`relative p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors justify-center cursor-pointer ${
-                        isCatActive
-                          ? 'border-primary text-white'
-                          : 'bg-accent/10 border-border hover:bg-accent/20 text-muted-foreground hover:text-foreground'
-                      }`}
-                    >
-                      {isCatActive && (
-                        <motion.span
-                          layoutId="feedbackCategoryPill"
-                          transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                          className="absolute inset-0 rounded-xl bg-primary -z-0"
-                        />
-                      )}
-                      <cat.icon className={`w-3.5 h-3.5 relative z-10 ${isCatActive ? 'text-white' : cat.color}`} />
-                      <span className="truncate relative z-10">{cat.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <LayoutGroup id="feedback-category-group">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 relative" style={{ contain: 'layout style' }}>
+                  {[
+                    { id: 'bug', label: 'Bug Issue', icon: AlertCircle, color: 'text-rose-500' },
+                    { id: 'performance', label: 'Performance', icon: Sparkles, color: 'text-amber-500' },
+                    { id: 'feature', label: 'Suggest Feature', icon: MessageSquare, color: 'text-indigo-400' },
+                    { id: 'other', label: 'Others', icon: MessageSquare, color: 'text-muted-foreground' },
+                  ].map((cat) => {
+                    const isCatActive = category === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setCategory(cat.id as any)}
+                        className={`relative p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors justify-center cursor-pointer ${
+                          isCatActive
+                            ? 'border-primary text-white'
+                            : 'bg-accent/10 border-border hover:bg-accent/20 text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        {isCatActive && (
+                          <motion.span
+                            layout="position"
+                            layoutId="feedbackCategoryPill"
+                            transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                            className="absolute inset-0 rounded-xl bg-primary -z-0"
+                          />
+                        )}
+                        <cat.icon className={`w-3.5 h-3.5 relative z-10 ${isCatActive ? 'text-white' : cat.color}`} />
+                        <span className="truncate relative z-10">{cat.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </LayoutGroup>
             </div>
 
             {/* Comments */}

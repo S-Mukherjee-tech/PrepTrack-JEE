@@ -60,7 +60,7 @@ export const PageTransition = memo(function PageTransition({
           duration: shouldReduceMotion ? 0.05 : 0.22,
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="w-full"
+        className="w-full page-transition-layer"
       >
         {children}
       </motion.div>

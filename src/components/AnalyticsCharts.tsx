@@ -1,5 +1,5 @@
 import { useState, useMemo, memo } from 'react';
-import { motion } from 'motion/react';
+import { motion, LayoutGroup } from 'motion/react';
 import { StudySession, DailyQuestions, ErrorBookItem } from '../types';
 import ScrollReveal from './ScrollReveal';
 import { 
@@ -356,32 +356,35 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
             </div>
           </div>
 
-          <div className="flex glass-panel p-1 rounded-xl text-xs gap-1 relative self-start sm:self-auto">
-            {(['day', 'week', 'month'] as PeriodType[]).map((p) => {
-              const isSelected = sessionPeriod === p;
-              return (
-                <motion.button
-                  key={p}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => setSessionPeriod(p)}
-                  className={`px-3 py-1.5 rounded-lg font-medium capitalize cursor-pointer relative select-none transition-colors duration-150 ${
-                    isSelected
-                      ? 'text-primary-foreground font-bold shadow-xs'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  {isSelected && (
-                    <motion.div
-                      layoutId="studyPeriodPill"
-                      className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
-                      transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
-                    />
-                  )}
-                  <span className="z-10 relative">{p}</span>
-                </motion.button>
-              );
-            })}
-          </div>
+          <LayoutGroup id="analytics-study-period">
+            <div className="flex glass-panel p-1 rounded-xl text-xs gap-1 relative self-start sm:self-auto" style={{ contain: 'layout style' }}>
+              {(['day', 'week', 'month'] as PeriodType[]).map((p) => {
+                const isSelected = sessionPeriod === p;
+                return (
+                  <motion.button
+                    key={p}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setSessionPeriod(p)}
+                    className={`px-3 py-1.5 rounded-lg font-medium capitalize cursor-pointer relative select-none transition-colors duration-150 ${
+                      isSelected
+                        ? 'text-primary-foreground font-bold shadow-xs'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.div
+                        layout="position"
+                        layoutId="studyPeriodPill"
+                        className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
+                        transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
+                      />
+                    )}
+                    <span className="z-10 relative">{p}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
         </div>
 
         {/* Custom Bar Chart */}
@@ -407,9 +410,10 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
                 {/* Animated Bar */}
                 <div className="w-full bg-accent/10 rounded-t-lg overflow-hidden flex flex-col justify-end h-full relative">
                   <motion.div
-                    initial={{ height: 0 }}
-                    animate={{ height: `${pct}%` }}
+                    initial={{ scaleY: 0 }}
+                    animate={{ scaleY: 1 }}
                     transition={{ type: 'spring', stiffness: 300, damping: 25, mass: 0.6 }}
+                    style={{ height: `${pct}%` }}
                     className="w-full bg-gradient-to-t from-indigo-600 to-violet-500 rounded-t-lg flex items-center justify-center group-hover:brightness-110 origin-bottom shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_14px_-2px_rgba(99,102,241,0.35)] relative"
                   >
                     {d.value > 0.3 && (
@@ -447,32 +451,35 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
             </div>
           </div>
 
-          <div className="flex glass-panel p-1 rounded-xl text-xs gap-1 relative self-start sm:self-auto">
-            {(['day', 'week', 'month'] as PeriodType[]).map((p) => {
-              const isSelected = questionsPeriod === p;
-              return (
-                <motion.button
-                  key={p}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => setQuestionsPeriod(p)}
-                  className={`px-3 py-1.5 rounded-lg font-medium capitalize cursor-pointer relative select-none transition-colors duration-150 ${
-                    isSelected
-                      ? 'text-primary-foreground font-bold shadow-xs'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  {isSelected && (
-                    <motion.div
-                      layoutId="questionsPeriodPill"
-                      className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
-                      transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
-                    />
-                  )}
-                  <span className="z-10 relative">{p}</span>
-                </motion.button>
-              );
-            })}
-          </div>
+          <LayoutGroup id="analytics-questions-period">
+            <div className="flex glass-panel p-1 rounded-xl text-xs gap-1 relative self-start sm:self-auto" style={{ contain: 'layout style' }}>
+              {(['day', 'week', 'month'] as PeriodType[]).map((p) => {
+                const isSelected = questionsPeriod === p;
+                return (
+                  <motion.button
+                    key={p}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setQuestionsPeriod(p)}
+                    className={`px-3 py-1.5 rounded-lg font-medium capitalize cursor-pointer relative select-none transition-colors duration-150 ${
+                      isSelected
+                        ? 'text-primary-foreground font-bold shadow-xs'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.div
+                        layout="position"
+                        layoutId="questionsPeriodPill"
+                        className="absolute inset-0 bg-primary rounded-lg -z-0 shadow-[0_4px_12px_-2px_rgba(var(--glow-rgb),0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
+                        transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 0.6 }}
+                      />
+                    )}
+                    <span className="z-10 relative">{p}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
         </div>
 
         {/* Custom Bar Chart for Questions Solved */}
@@ -513,10 +520,11 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
                 <div className="w-full bg-accent/10 rounded-t-lg overflow-hidden flex flex-col justify-end h-full relative">
                   {total > 0 ? (
                     <motion.div
-                      initial={{ height: 0 }}
-                      animate={{ height: `${totalPct}%` }}
+                      initial={{ scaleY: 0 }}
+                      animate={{ scaleY: 1 }}
                       transition={{ type: 'spring', stiffness: 300, damping: 25, mass: 0.6 }}
-                      className="w-full rounded-t-lg flex flex-col origin-bottom shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] overflow-hidden h-full"
+                      style={{ height: `${totalPct}%` }}
+                      className="w-full rounded-t-lg flex flex-col origin-bottom shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] overflow-hidden"
                     >
                       {/* Normal Questions (Top of stack) */}
                       <div
@@ -649,10 +657,11 @@ const AnalyticsCharts = memo(function AnalyticsCharts({ sessions, questions, err
                       </div>
                       <div className="h-2 bg-accent/15 rounded-full overflow-hidden">
                         <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${m.pct}%` }}
+                          initial={{ scaleX: 0 }}
+                          animate={{ scaleX: 1 }}
                           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                          className={`h-full bg-gradient-to-r ${colorGradient} rounded-full`}
+                          style={{ width: `${m.pct}%` }}
+                          className={`h-full origin-left bg-gradient-to-r ${colorGradient} rounded-full`}
                         />
                       </div>
                     </div>

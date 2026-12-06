@@ -127,12 +127,12 @@ export const LiveActivityPill = memo(function LiveActivityPill({
       onMouseEnter={() => setIsExpanded(true)}
       onMouseLeave={() => setIsExpanded(false)}
       onClick={handlePillClick}
-      className={`relative flex items-center justify-between gap-2.5 px-3.5 py-1.5 rounded-full liquid-glass cursor-pointer select-none transition-all duration-200 active:scale-95 ${
+      className={`relative flex items-center justify-between gap-2.5 px-3.5 py-1.5 rounded-full liquid-glass cursor-pointer select-none transition-colors duration-200 active:scale-95 ${
         isLight
           ? 'hover:border-indigo-500/70 text-slate-900'
           : 'hover:border-emerald-400/60 text-white'
       } ${
-        isExpanded ? (isLight ? 'ring-1 ring-indigo-300 px-4' : 'ring-1 ring-white/25 px-4') : ''
+        isExpanded ? (isLight ? 'ring-1 ring-indigo-300' : 'ring-1 ring-white/25') : ''
       }`}
       title="Click to open timer"
     >
@@ -158,11 +158,9 @@ export const LiveActivityPill = memo(function LiveActivityPill({
           <span className={`text-[10px] font-bold tracking-tight leading-none ${isLight ? 'text-slate-900' : 'text-white'}`}>
             {isBreak ? 'Break Interval' : sessionName}
           </span>
-          {isExpanded && (
-            <span className={`text-[9px] tracking-tight leading-none mt-0.5 ${isLight ? 'text-slate-500' : 'text-white/60'}`}>
-              {isPaused ? 'Paused' : isBreak ? 'Resting' : 'Focus Active'}
-            </span>
-          )}
+          <span className={`text-[9px] tracking-tight leading-none mt-0.5 transition-opacity duration-150 ${isExpanded ? 'opacity-100' : 'opacity-65'} ${isLight ? 'text-slate-500' : 'text-white/60'}`}>
+            {isPaused ? 'Paused' : isBreak ? 'Resting' : 'Focus Active'}
+          </span>
         </div>
       </div>
 

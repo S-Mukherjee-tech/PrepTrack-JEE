@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, KeyboardEvent, useMemo, memo } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, LayoutGroup } from 'motion/react';
 import { 
   Target, 
   Plus, 
@@ -469,41 +469,47 @@ const TargetTracker = memo(function TargetTracker({ theme, cardBgClass, onTarget
         </div>
 
         {/* TABS WITH SPRING MORPHING LIQUID GLASS PILL */}
-        <div className="flex items-center max-w-full overflow-x-auto no-scrollbar glass-panel p-1.5 rounded-2xl shrink-0 gap-1">
-          {[
-            { id: 'active' as const, label: `Active Targets (${activeTargets.length})`, icon: Zap },
-            { id: 'achieved' as const, label: `Achievements (${completedTargets.length})`, icon: Trophy },
-            { id: 'scratchpad' as const, label: 'Formulas Whiteboard', icon: FileText },
-          ].map((tab) => {
-            const TabIcon = tab.icon;
-            const isTabActive = activeTab === tab.id;
-            return (
-              <motion.button
-                key={tab.id}
-                type="button"
-                whileTap={{ scale: 0.96 }}
-                onClick={() => setActiveTab(tab.id)}
-                className={`relative flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-xl transition-colors font-sans cursor-pointer whitespace-nowrap shrink-0 ${
-                  isTabActive
-                    ? theme === 'cyber' || theme === 'slate'
-                      ? 'text-slate-950 font-extrabold'
-                      : 'text-white font-bold'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.06]'
-                }`}
-              >
-                {isTabActive && (
-                  <motion.div
-                    layoutId="targetTrackerActiveTabPill"
-                    transition={{ type: 'spring', stiffness: 460, damping: 32, mass: 0.65 }}
-                    className={`absolute inset-0 rounded-xl -z-0 ${activeTabAccent}`}
-                  />
-                )}
-                <TabIcon className="w-3.5 h-3.5 relative z-10" />
-                <span className="relative z-10">{tab.label}</span>
-              </motion.button>
-            );
-          })}
-        </div>
+        <LayoutGroup id="target-tracker-tabs">
+          <div
+            className="flex items-center max-w-full overflow-x-auto no-scrollbar glass-panel p-1.5 rounded-2xl shrink-0 gap-1 relative"
+            style={{ contain: 'layout style' }}
+          >
+            {[
+              { id: 'active' as const, label: `Active Targets (${activeTargets.length})`, icon: Zap },
+              { id: 'achieved' as const, label: `Achievements (${completedTargets.length})`, icon: Trophy },
+              { id: 'scratchpad' as const, label: 'Formulas Whiteboard', icon: FileText },
+            ].map((tab) => {
+              const TabIcon = tab.icon;
+              const isTabActive = activeTab === tab.id;
+              return (
+                <motion.button
+                  key={tab.id}
+                  type="button"
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-xl transition-colors font-sans cursor-pointer whitespace-nowrap shrink-0 ${
+                    isTabActive
+                      ? theme === 'cyber' || theme === 'slate'
+                        ? 'text-slate-950 font-extrabold'
+                        : 'text-white font-bold'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.06]'
+                  }`}
+                >
+                  {isTabActive && (
+                    <motion.div
+                      layout="position"
+                      layoutId="targetTrackerActiveTabPill"
+                      transition={{ type: 'spring', stiffness: 460, damping: 32, mass: 0.65 }}
+                      className={`absolute inset-0 rounded-xl -z-0 ${activeTabAccent}`}
+                    />
+                  )}
+                  <TabIcon className="w-3.5 h-3.5 relative z-10" />
+                  <span className="relative z-10">{tab.label}</span>
+                </motion.button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
       </div>
 
       {/* DYNAMIC TOAST / ENCOURAGEMENT BANNER */}
@@ -561,41 +567,44 @@ const TargetTracker = memo(function TargetTracker({ theme, cardBgClass, onTarget
             {/* CADENCE & CATEGORY TOGGLE SELECTORS */}
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs pt-1">
               {/* Cadence picker buttons with spring layout pill */}
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] uppercase font-bold text-muted-foreground mr-1 font-mono">Cadence:</span>
-                {(['daily', 'weekly', 'monthly', 'custom'] as TargetCadence[]).map((c) => {
-                  const isCadenceActive = cadence === c;
-                  return (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => {
-                        setCadence(c);
-                        if (c === 'custom') setIsAddingExpanded(true);
-                      }}
-                      className={`relative px-2.5 py-1 text-[11px] font-semibold rounded-lg capitalize border transition-colors cursor-pointer ${
-                        isCadenceActive
-                          ? 'border-indigo-400/50 text-indigo-300'
-                          : 'bg-card/60 text-muted-foreground border-border/60 hover:text-foreground'
-                      }`}
-                    >
-                      {isCadenceActive && (
-                        <motion.span
-                          layoutId="targetCadencePill"
-                          transition={{ type: 'spring', stiffness: 480, damping: 32 }}
-                          className="absolute inset-0 rounded-lg bg-indigo-500/20 border border-indigo-400/45 -z-0"
-                        />
-                      )}
-                      <span className="relative z-10">
-                        {c === 'daily' && '⚡ Daily (Tonight)'}
-                        {c === 'weekly' && '📅 Weekly (Sunday)'}
-                        {c === 'monthly' && '🗓️ Monthly'}
-                        {c === 'custom' && '🎯 Custom Deadline'}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+              <LayoutGroup id="target-cadence-pills">
+                <div className="flex items-center gap-1.5 flex-wrap relative" style={{ contain: 'layout style' }}>
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground mr-1 font-mono">Cadence:</span>
+                  {(['daily', 'weekly', 'monthly', 'custom'] as TargetCadence[]).map((c) => {
+                    const isCadenceActive = cadence === c;
+                    return (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => {
+                          setCadence(c);
+                          if (c === 'custom') setIsAddingExpanded(true);
+                        }}
+                        className={`relative px-2.5 py-1 text-[11px] font-semibold rounded-lg capitalize border transition-colors cursor-pointer ${
+                          isCadenceActive
+                            ? 'border-indigo-400/50 text-indigo-300'
+                            : 'bg-card/60 text-muted-foreground border-border/60 hover:text-foreground'
+                        }`}
+                      >
+                        {isCadenceActive && (
+                          <motion.span
+                            layout="position"
+                            layoutId="targetCadencePill"
+                            transition={{ type: 'spring', stiffness: 480, damping: 32 }}
+                            className="absolute inset-0 rounded-lg bg-indigo-500/20 border border-indigo-400/45 -z-0"
+                          />
+                        )}
+                        <span className="relative z-10">
+                          {c === 'daily' && '⚡ Daily (Tonight)'}
+                          {c === 'weekly' && '📅 Weekly (Sunday)'}
+                          {c === 'monthly' && '🗓️ Monthly'}
+                          {c === 'custom' && '🎯 Custom Deadline'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </LayoutGroup>
 
               {/* Subject Category selector */}
               <div className="flex items-center gap-1.5">

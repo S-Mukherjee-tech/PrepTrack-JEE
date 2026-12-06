@@ -56,7 +56,7 @@ export const ScrollProgressAndTop = memo(function ScrollProgressAndTop({ theme }
     return () => {
       window.removeEventListener('scroll', scrollListener);
     };
-  }, [showScrollTop]);
+  }, []);
 
   const accentColor =
     theme === 'cyber' ? '#10b981' :

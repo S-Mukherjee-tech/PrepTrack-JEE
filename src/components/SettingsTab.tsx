@@ -1,5 +1,5 @@
 import React, { useState, useEffect, memo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, LayoutGroup } from 'motion/react';
 import { UserSettings, ThemeType } from '../types';
 import { ShieldAlert, Check } from 'lucide-react';
 
@@ -56,51 +56,54 @@ const SettingsTab = memo(function SettingsTab({
           <p className="text-xs text-muted-foreground mt-0.5">Select a restful, high-contrast workspace surface calibrated for extended study sessions.</p>
         </div>
         
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[
-            { id: 'glass', name: 'Cosmic Obsidian', desc: 'Deep space canvas with multi-depth starfield, indigo nebulae, and refractive obsidian glass.', colorBg: 'bg-indigo-500', swatch: 'from-indigo-500/35 via-purple-500/20 to-slate-900/60' },
-            { id: 'slate', name: 'Cosmic Slate', desc: 'Deep cosmic void with crisp starlight clusters, cyan nebulae, and sapphire glass depth.', colorBg: 'bg-sky-400', swatch: 'from-cyan-500/35 via-blue-500/20 to-slate-900/60' },
-            { id: 'cyber', name: 'Cosmic Emerald', desc: 'Deep space atmosphere with emerald interstellar nebulae and crisp jade frosted panels.', colorBg: 'bg-emerald-500', swatch: 'from-emerald-500/35 via-teal-500/20 to-slate-950/60' },
-            { id: 'light', name: 'Starlight Classic', desc: 'Clean daylight celestial workspace with frosted starlight glass and deep slate ink.', colorBg: 'bg-indigo-600', swatch: 'from-indigo-200/80 via-sky-100/75 to-white/95' },
-          ].map((themeOpt) => {
-            const isSelected = settings.theme === themeOpt.id;
-            return (
-              <motion.button
-                key={themeOpt.id}
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: 'spring', stiffness: 460, damping: 28 }}
-                onClick={() => onSaveSettings({ ...settings, theme: themeOpt.id as ThemeType })}
-                className={`relative p-4.5 rounded-2xl text-left transition-colors border outline-none cursor-pointer liquid-sheen overflow-hidden ${
-                  isSelected
-                    ? 'border-primary/70 liquid-glass'
-                    : 'border-border/70 bg-accent/10 hover:bg-accent/20'
-                }`}
-              >
-                {isSelected && (
-                  <motion.div
-                    layoutId="settingsThemeSelectedRing"
-                    transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                    className="absolute inset-0 rounded-2xl ring-2 ring-primary/50 pointer-events-none"
-                  />
-                )}
-                {/* Mini Liquid Glass Swatch Preview */}
-                <div className={`h-7 w-full rounded-xl bg-gradient-to-r ${themeOpt.swatch} border border-white/25 mb-3 flex items-center justify-between px-2.5 shadow-inner`}>
-                  <span className={`w-2.5 h-2.5 rounded-full ${themeOpt.colorBg} shadow-sm`} />
+        <LayoutGroup id="settings-theme-grid">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative" style={{ contain: 'layout style' }}>
+            {[
+              { id: 'glass', name: 'Cosmic Obsidian', desc: 'Deep space canvas with multi-depth starfield, indigo nebulae, and refractive obsidian glass.', colorBg: 'bg-indigo-500', swatch: 'from-indigo-500/35 via-purple-500/20 to-slate-900/60' },
+              { id: 'slate', name: 'Cosmic Slate', desc: 'Deep cosmic void with crisp starlight clusters, cyan nebulae, and sapphire glass depth.', colorBg: 'bg-sky-400', swatch: 'from-cyan-500/35 via-blue-500/20 to-slate-900/60' },
+              { id: 'cyber', name: 'Cosmic Emerald', desc: 'Deep space atmosphere with emerald interstellar nebulae and crisp jade frosted panels.', colorBg: 'bg-emerald-500', swatch: 'from-emerald-500/35 via-teal-500/20 to-slate-950/60' },
+              { id: 'light', name: 'Starlight Classic', desc: 'Clean daylight celestial workspace with frosted starlight glass and deep slate ink.', colorBg: 'bg-indigo-600', swatch: 'from-indigo-200/80 via-sky-100/75 to-white/95' },
+            ].map((themeOpt) => {
+              const isSelected = settings.theme === themeOpt.id;
+              return (
+                <motion.button
+                  key={themeOpt.id}
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ type: 'spring', stiffness: 460, damping: 28 }}
+                  onClick={() => onSaveSettings({ ...settings, theme: themeOpt.id as ThemeType })}
+                  className={`relative p-4.5 rounded-2xl text-left transition-colors border outline-none cursor-pointer liquid-sheen overflow-hidden ${
+                    isSelected
+                      ? 'border-primary/70 liquid-glass'
+                      : 'border-border/70 bg-accent/10 hover:bg-accent/20'
+                  }`}
+                >
                   {isSelected && (
-                    <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-primary text-white">
-                      <Check className="w-2.5 h-2.5" /> Active
-                    </span>
+                    <motion.div
+                      layout="position"
+                      layoutId="settingsThemeSelectedRing"
+                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                      className="absolute inset-0 rounded-2xl ring-2 ring-primary/50 pointer-events-none"
+                    />
                   )}
-                </div>
-                <div className="flex items-center justify-between mb-1.5 relative z-10">
-                  <span className="text-xs font-bold text-foreground">{themeOpt.name}</span>
-                </div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed relative z-10">{themeOpt.desc}</p>
-              </motion.button>
-            );
-          })}
-        </div>
+                  {/* Mini Liquid Glass Swatch Preview */}
+                  <div className={`h-7 w-full rounded-xl bg-gradient-to-r ${themeOpt.swatch} border border-white/25 mb-3 flex items-center justify-between px-2.5 shadow-inner`}>
+                    <span className={`w-2.5 h-2.5 rounded-full ${themeOpt.colorBg} shadow-sm`} />
+                    {isSelected && (
+                      <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-primary text-white">
+                        <Check className="w-2.5 h-2.5" /> Active
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between mb-1.5 relative z-10">
+                    <span className="text-xs font-bold text-foreground">{themeOpt.name}</span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed relative z-10">{themeOpt.desc}</p>
+                </motion.button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
       </div>
 
       {/* Pomodoro Configurations */}
@@ -169,42 +172,45 @@ const SettingsTab = memo(function SettingsTab({
           <p className="text-[11px] text-muted-foreground mt-0.5">Customize how the real-time system clock is displayed in the main header (hidden on small mobile screens).</p>
         </div>
         
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {[
-            { value: '12' as const, title: '12-Hour Format', desc: 'Display with AM/PM (e.g. 12:50 PM)', badge: '12H' },
-            { value: '24' as const, title: '24-Hour Format', desc: 'Display without AM/PM (e.g. 12:50)', badge: '24H' },
-          ].map((fmt) => {
-            const isSelected = (settings.clockFormat || '12') === fmt.value;
-            return (
-              <button
-                key={fmt.value}
-                onClick={() => onSaveSettings({ ...settings, clockFormat: fmt.value })}
-                className={`relative p-4 rounded-xl text-left transition-colors border outline-none cursor-pointer flex items-center justify-between ${
-                  isSelected
-                    ? 'border-primary/65 liquid-glass'
-                    : 'border-border bg-accent/15 hover:bg-accent/25'
-                }`}
-              >
-                {isSelected && (
-                  <motion.div
-                    layoutId="settingsClockFormatPill"
-                    transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                    className="absolute inset-0 rounded-xl ring-1 ring-primary/40 pointer-events-none"
-                  />
-                )}
-                <div className="relative z-10">
-                  <span className="text-xs font-bold text-foreground block">{fmt.title}</span>
-                  <span className="text-[10px] text-muted-foreground">{fmt.desc}</span>
-                </div>
-                <div className={`relative z-10 text-xs font-numeric font-bold px-2.5 py-1 rounded-md ${
-                  isSelected ? 'bg-primary text-white' : 'bg-accent/20 text-foreground'
-                }`}>
-                  {fmt.badge}
-                </div>
-              </button>
-            );
-          })}
-        </div>
+        <LayoutGroup id="settings-clock-format">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 relative" style={{ contain: 'layout style' }}>
+            {[
+              { value: '12' as const, title: '12-Hour Format', desc: 'Display with AM/PM (e.g. 12:50 PM)', badge: '12H' },
+              { value: '24' as const, title: '24-Hour Format', desc: 'Display without AM/PM (e.g. 12:50)', badge: '24H' },
+            ].map((fmt) => {
+              const isSelected = (settings.clockFormat || '12') === fmt.value;
+              return (
+                <button
+                  key={fmt.value}
+                  onClick={() => onSaveSettings({ ...settings, clockFormat: fmt.value })}
+                  className={`relative p-4 rounded-xl text-left transition-colors border outline-none cursor-pointer flex items-center justify-between ${
+                    isSelected
+                      ? 'border-primary/65 liquid-glass'
+                      : 'border-border bg-accent/15 hover:bg-accent/25'
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.div
+                      layout="position"
+                      layoutId="settingsClockFormatPill"
+                      transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                      className="absolute inset-0 rounded-xl ring-1 ring-primary/40 pointer-events-none"
+                    />
+                  )}
+                  <div className="relative z-10">
+                    <span className="text-xs font-bold text-foreground block">{fmt.title}</span>
+                    <span className="text-[10px] text-muted-foreground">{fmt.desc}</span>
+                  </div>
+                  <div className={`relative z-10 text-xs font-numeric font-bold px-2.5 py-1 rounded-md ${
+                    isSelected ? 'bg-primary text-white' : 'bg-accent/20 text-foreground'
+                  }`}>
+                    {fmt.badge}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
       </div>
 
       {/* Local Timezone Configuration */}
